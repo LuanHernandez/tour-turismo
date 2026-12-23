@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\FirstAccessController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\VehicleController;
+use App\Http\Middleware\EnsurePasswordChanged;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -22,13 +24,12 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('password.update');
 
-    Route::get('/dashboard', function (Request $request) {
-        if ($request->user()->must_change_password) {
-            return redirect()->route('password.edit');
-        }
+    Route::middleware(EnsurePasswordChanged::class)->group(function () {
+        Route::view('/dashboard', 'dashboard')->name('dashboard');
 
-        return view('dashboard');
-    })->name('dashboard');
+        Route::resource('vehicles', VehicleController::class)
+            ->except(['show']);
+    });
 
     Route::post('/logout', function (Request $request) {
         Auth::logout();
