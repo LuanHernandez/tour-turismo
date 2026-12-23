@@ -16,20 +16,43 @@
                     class="mx-auto mb-10 w-48"
                 >
 
-                <h2 class="mb-4 text-xl font-semibold">Faça login</h2>
+                <form method="POST" action="{{ route('login.store') }}">
+    @csrf
 
-                <label for="email" class="block text-sm">E-mail</label>
-                <input id="email" type="email"
-                    class="mb-4 w-full rounded border border-gray-300 p-3">
+    <h2 class="mb-4 text-xl font-semibold">Faça login</h2>
 
-                <label for="password" class="block text-sm">Senha</label>
-                <input id="password" type="password"
-                    class="mb-5 w-full rounded border border-gray-300 p-3">
+    <label for="email" class="block text-sm">E-mail</label>
+    <input
+        id="email"
+        name="email"
+        type="email"
+        value="{{ old('email') }}"
+        autocomplete="email"
+        required
+        class="mb-4 w-full rounded border border-gray-300 p-3"
+    >
 
-                <button type="button"
-                    class="w-full rounded bg-[#533d70] p-3 text-white">
-                    Entrar
-                </button>
+    @error('email')
+        <p class="mb-4 text-sm text-red-600">{{ $message }}</p>
+    @enderror
+
+    <label for="password" class="block text-sm">Senha</label>
+    <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        class="mb-5 w-full rounded border border-gray-300 p-3"
+    >
+
+    <button
+        type="submit"
+        class="w-full rounded bg-[#533d70] p-3 text-white"
+    >
+        Entrar
+    </button>
+</form>
             </div>
         </section>
 
