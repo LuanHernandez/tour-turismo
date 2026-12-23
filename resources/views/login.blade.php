@@ -8,12 +8,13 @@
 </head>
 <body class="bg-white text-gray-800">
     <main class="min-h-screen md:grid md:grid-cols-2">
-
         <section class="flex min-h-screen items-center justify-center p-8">
             <div class="w-full max-w-sm">
-                <h1 class="mb-10 text-center text-5xl font-bold text-[#533d70]">
-                    COINPEL
-                </h1>
+                <img
+                    src="{{ asset('images/coinpel.png') }}"
+                    alt="Logo da COINPEL"
+                    class="mx-auto mb-10 w-48"
+                >
 
                 <h2 class="mb-4 text-xl font-semibold">Faça login</h2>
 
@@ -32,10 +33,13 @@
             </div>
         </section>
 
-        <aside class="hidden items-end justify-center bg-[#533d70] p-12 text-white md:flex">
-            <p class="text-2xl">Gestão de viagens</p>
-        </aside>
-
+        <aside class="relative hidden min-h-screen overflow-hidden bg-[#593E75] md:block">
+    <img
+        src="{{ asset('images/login-illustration.png') }}"
+        alt=""
+        class="absolute bottom-0 -left-1 h-auto w-[calc(100%+4px)] max-w-none"
+    >
+</aside>
     </main>
 </body>
 </html>
