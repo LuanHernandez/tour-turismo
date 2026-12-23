@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\FirstAccessController;
 use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -13,8 +14,12 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::view('/primeiro-acesso', 'auth.change-password')
+    Route::get('/primeiro-acesso', [FirstAccessController::class, 'edit'])
         ->name('password.edit');
+
+    Route::post('/primeiro-acesso', [FirstAccessController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
 
     Route::get('/dashboard', function (Request $request) {
         if ($request->user()->must_change_password) {
