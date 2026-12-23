@@ -22,6 +22,12 @@ Roteiro de apoio em português. Atualizar conforme o projeto evolui e demonstrar
 - O cadastro aceita categorias individuais e combinadas de CNH. Um motorista pode ser cadastrado sem veículo vinculado.
 - A compatibilidade entre CNH, veículo e data deve ser verificada ao criar a viagem. Essa validação ainda está pendente. A referência consultada está em `business-rules.md`.
 
+## Viagens — planejamento
+
+- A viagem terá origem, destino, horários de partida e chegada e vínculos com motorista e veículo.
+- O horário de chegada deve ser posterior ao de partida. A compatibilidade da CNH será validada na data da viagem.
+- A API REST deverá listar as viagens em JSON. Atualizar estas notas após implementar e testar o módulo.
+
 ## Sugestão de demonstração
 
 1. Apresentar o objetivo e a arquitetura.
@@ -31,3 +37,42 @@ Roteiro de apoio em português. Atualizar conforme o projeto evolui e demonstrar
 5. Mostrar a interface em tela estreita, explicar um trecho de código e comentar o aprendizado.
 
 Revisar o roteiro e gravar o vídeo final em até 15 minutos. Evitar exibir senhas, dados pessoais reais e o conteúdo do `.env`.
+
+## Revisão visual do Figma
+
+- A referência de usuários mostra barra lateral roxa com logotipo, ações de adicionar e filtrar, pesquisa, perfil e tabela com menu de ações por linha.
+- As telas atuais usam um layout inicial. A aproximação ao Figma, incluindo navegação e responsividade, ainda precisa ser revisada.
+
+## Frames de viagens no Figma
+
+- Foram visualizados dois frames no link da referência, a listagem e o formulário de edição.
+- A lista mostra status, nome, data, horário, rota, veículo, regra e motorista, com pesquisa, filtro e ações por linha.
+- O formulário mostra nome da viagem, regra, data, horário de saída, origem, destino, valor da passagem avulsa, veículo, número de passageiros e motorista. Há também o rótulo matrícula, cujo significado precisa ser confirmado antes de definir o campo.
+- O modelo inicial cobre origem, destino, partida, chegada e vínculos. Planejar uma nova migration para os campos adicionais, preservando o histórico da migration já executada.
+- A chegada consta no enunciado e continua necessária. Validar lotação, horários e compatibilidade da CNH ao implementar a viagem.
+
+## Frames de veículos no Figma
+
+- A listagem mostra prefixo, placa, modelo, chassi, tipo de veículo, capacidade e ano, com pesquisa, filtro e ações por linha.
+- O formulário lateral mostra nome de identificação, placa, modelo, chassi, capacidade, tipo de ônibus, opção como Semi-Leito, ano e comodidades.
+- O cadastro atual já possui parte dos campos. Revisar a presença do prefixo no formulário, a opção de poltrona e as comodidades, além de aproximar o formulário lateral e a navegação do Figma.
+
+## Frames de motoristas no Figma
+
+- A listagem usa cartões com foto, nome e e-mail, com pesquisa, filtro e menu de ações.
+- O formulário lateral apresenta dados pessoais, incluindo nascimento, matrícula, CPF e RG, além de endereço e contato.
+- O perfil lateral mostra foto, dados pessoais, endereço e contato, com ações de edição.
+- O cadastro atual inclui CNH, categoria e validade para as regras de viagens. Será necessário avaliar os campos adicionais do Figma e aproximar a interface dos cartões e painéis laterais.
+
+## Medidas verificadas no Figma
+
+- Frame de login “Entrada”: 1440 × 1024 px, fundo branco #FFFFFF.
+- Retângulo roxo do login: #593E75. Substituir a aproximação usada atualmente na interface quando revisar os estilos.
+- Texto “Faça login:”: Roboto, peso 500, 20 px, cor #383838. A camada mede 97 × 15 px no Figma.
+- Os valores foram lidos no painel de propriedades da sessão autenticada.
+
+## Estrutura de viagens
+
+- O modelo Trip relaciona cada viagem a um veículo e um motorista. As chaves estrangeiras impedem excluir registros vinculados.
+- Uma migration adicional incluiu nome, regra, valor da passagem e quantidade de passageiros, preservando a migration inicial.
+- As migrations foram executadas. A validação de horários, lotação e CNH será implementada no controller.
