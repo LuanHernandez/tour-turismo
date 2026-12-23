@@ -72,7 +72,7 @@ class DriverController extends Controller
                 'max:20',
                 Rule::unique('drivers')->ignore($driver),
             ],
-            'cnh_category' => ['required', 'in:A,B,C,D,E,AB,AC,AD,AE'],,
+            'cnh_category' => ['required', 'in:A,B,C,D,E,AB,AC,AD,AE'],
             'cnh_expires_at' => ['required', 'date'],
             'phone' => ['nullable', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:255'],

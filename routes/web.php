@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\Auth\FirstAccessController;
 use App\Http\Controllers\Auth\LoginController;
@@ -25,13 +26,16 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('password.update');
 
-   Route::middleware(EnsurePasswordChanged::class)->group(function () {
+  Route::middleware(EnsurePasswordChanged::class)->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
 
     Route::resource('vehicles', VehicleController::class)
         ->except(['show']);
 
     Route::resource('drivers', DriverController::class)
+        ->except(['show']);
+
+    Route::resource('users', UserController::class)
         ->except(['show']);
 });
 
