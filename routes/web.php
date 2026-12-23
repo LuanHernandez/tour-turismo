@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\FirstAccessController;
 use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -26,6 +27,14 @@ Route::middleware('auth')->group(function () {
             return redirect()->route('password.edit');
         }
 
-        return 'Painel administrativo';
+        return view('dashboard');
     })->name('dashboard');
+
+    Route::post('/logout', function (Request $request) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
+    })->name('logout');
 });
