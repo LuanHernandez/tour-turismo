@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TripController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\Auth\FirstAccessController;
@@ -37,6 +38,9 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('users', UserController::class)
         ->except(['show']);
+        
+        Route::resource('trips', TripController::class)
+    ->except(['show']);
 });
 
     Route::post('/logout', function (Request $request) {
