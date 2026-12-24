@@ -6,81 +6,109 @@
     <title>Veículos | COINPEL</title>
     @vite('resources/css/app.css')
 </head>
-<body class="bg-gray-100 text-gray-800">
+<body class="bg-[#f8f8f8] text-[#383838]">
     <div class="min-h-screen md:flex">
-        
-       @include('partials.sidebar')
-
-        <main class="min-w-0 flex-1 p-6 md:p-10">
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <h2 class="text-2xl font-semibold">Veículos</h2>
-
-                <a href="{{ route('vehicles.create') }}"
-                   class="rounded bg-[#533d70] px-5 py-3 text-white">
-                    Novo veículo
-                </a>
+        @include('partials.sidebar')
+        <main class="min-w-0 flex-1 p-4 md:p-6">
+            <div class="mb-6 flex flex-wrap items-center gap-3">
+                <a href="{{ route('vehicles.create') }}" data-vehicle-create
+                   class="rounded bg-[#593E75] px-4 py-2 text-sm font-semibold text-white">+ Adicionar veículo</a>
+                <details class="relative">
+                    <summary class="cursor-pointer list-none rounded bg-white px-5 py-2 text-sm font-semibold shadow-sm [&::-webkit-details-marker]:hidden">Filtrar</summary>
+                    <form method="GET" action="{{ route('vehicles.index') }}" class="absolute z-20 mt-2 grid w-52 gap-2 rounded bg-white p-3 shadow-md">
+                        <input type="hidden" name="q" value="{{ request('q') }}">
+                        <label for="type" class="text-sm">Tipo de veículo</label>
+                        <select id="type" name="type" class="rounded border border-gray-200 p-2 text-sm">
+                            <option value="">Todos</option>
+                            @foreach ($types as $type)
+                                <option value="{{ $type }}" @selected(request('type') === $type)>{{ $type }}</option>
+                            @endforeach
+                        </select>
+                        <label for="sort" class="text-sm">Prefixo</label>
+                        <select id="sort" name="sort" class="rounded border border-gray-200 p-2 text-sm">
+                            <option value="asc" @selected(request('sort', 'asc') === 'asc')>Crescente</option>
+                            <option value="desc" @selected(request('sort') === 'desc')>Decrescente</option>
+                        </select>
+                        <button class="rounded bg-[#593E75] p-2 text-sm text-white">Aplicar</button>
+                    </form>
+                </details>
+                <form method="GET" action="{{ route('vehicles.index') }}" class="relative ml-auto min-w-0 flex-1 sm:max-w-xs">
+                    <input name="q" type="search" value="{{ request('q') }}" placeholder="Pesquisar veículo" aria-label="Pesquisar veículo"
+                           data-vehicle-search class="w-full rounded border border-gray-200 bg-white py-2 pr-10 pl-3 text-sm shadow-sm">
+                    <input type="hidden" name="type" value="{{ request('type') }}">
+                    <input type="hidden" name="sort" value="{{ request('sort', 'asc') }}">
+                    <svg class="pointer-events-none absolute top-1/2 right-3 h-5 w-5 -translate-y-1/2 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
+                    </svg>
+                </form>
+                @include('partials.profile-controls')
             </div>
-
             @if (session('success'))
-                <p class="mb-4 rounded bg-green-100 p-3 text-green-800">
-                    {{ session('success') }}
-                </p>
+                <p class="mb-4 rounded bg-green-100 p-3 text-green-800">{{ session('success') }}</p>
             @endif
-
-            <div class="overflow-x-auto rounded bg-white shadow">
-                <table class="w-full text-left">
-                    <thead class="bg-gray-100">
-                        <tr>
-                            <th class="p-3">Nome</th>
-                            <th class="p-3">Prefixo</th>
-                            <th class="p-3">Placa</th>
-                            <th class="p-3">Modelo</th>
-                            <th class="p-3">Capacidade</th>
-                            <th class="p-3">Ações</th>
+            @if ($errors->any() && ! old('vehicle_drawer'))
+                <div class="mb-4 rounded bg-red-100 p-3 text-red-800" role="alert">
+                    @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+                </div>
+            @endif
+            <div class="overflow-x-auto md:overflow-visible">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-200">
+                            @foreach (['Prefixo', 'Placa', 'Modelo', 'Chassi', 'Tipo de veículo', 'Capacidade', 'Ano'] as $heading)
+                                <th class="px-3 py-4 font-medium">{{ $heading }}</th>
+                            @endforeach
+                            <th class="w-12"><span class="sr-only">Opções do veículo</span></th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($vehicles as $vehicle)
-                            <tr class="border-t border-gray-200">
-                                <td class="p-3">{{ $vehicle->name }}</td>
-                                <td class="p-3">{{ $vehicle->prefix }}</td>
-                                <td class="p-3">{{ $vehicle->plate }}</td>
-                                <td class="p-3">{{ $vehicle->model }}</td>
-                                <td class="p-3">{{ $vehicle->capacity }}</td>
-                                <td class="p-3">
-                                    <div class="flex items-center gap-3">
-                                        <a class="text-[#533d70] underline"
-                                           href="{{ route('vehicles.edit', $vehicle) }}">
-                                            Editar
-                                        </a>
-
-                                        <form method="POST"
-                                              action="{{ route('vehicles.destroy', $vehicle) }}"
-                                              onsubmit="return confirm('Excluir este veículo?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="text-red-700" type="submit">
-                                                Excluir
-                                            </button>
-                                        </form>
-                                    </div>
+                            <tr class="border-b border-gray-200 text-gray-500">
+                                @foreach (['prefix', 'plate', 'model', 'chassis', 'vehicle_type', 'capacity', 'year'] as $field)
+                                    <td class="px-3 py-4">{{ $vehicle->{$field} ?? '—' }}</td>
+                                @endforeach
+                                <td class="px-3 py-4">
+                                    <details class="relative" data-vehicle-menu>
+                                        <summary class="cursor-pointer list-none px-2 font-bold tracking-widest text-[#383838] [&::-webkit-details-marker]:hidden" aria-label="Opções de {{ $vehicle->prefix }}">•••</summary>
+                                        <div class="absolute right-0 z-20 mt-1 grid w-40 gap-1.5">
+                                            <a href="{{ route('vehicles.edit', $vehicle) }}" data-vehicle-edit
+                                               data-vehicle="{{ json_encode([...$vehicle->only(['id', 'name', 'prefix', 'plate', 'model', 'chassis', 'vehicle_type', 'seat_type', 'capacity', 'company', 'year']), 'amenities' => array_values(array_filter($vehicle->amenities ?? [], fn ($amenity) => ! \App\Models\Vehicle::isRetiredAmenity($amenity))), 'update' => route('vehicles.update', $vehicle), 'delete' => route('vehicles.destroy', $vehicle)]) }}"
+                                               class="flex items-center gap-2 rounded bg-white px-3 py-2 text-sm shadow-sm hover:bg-gray-100">
+                                                @include('partials.user-action-icon', ['name' => 'edit']) Editar veículo
+                                            </a>
+                                            <form method="POST" action="{{ route('vehicles.destroy', $vehicle) }}" onsubmit="return confirm('Deletar este veículo?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="flex w-full items-center gap-2 rounded bg-white px-3 py-2 text-left text-sm shadow-sm hover:bg-gray-100">
+                                                    @include('partials.user-action-icon', ['name' => 'delete']) Deletar veículo
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </details>
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="6" class="p-6 text-center text-gray-500">
-                                    Nenhum veículo cadastrado.
-                                </td>
-                            </tr>
+                            <tr><td colspan="8" class="px-3 py-6 text-gray-500">Nenhum veículo encontrado.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-
-            <div class="mt-6">
-                {{ $vehicles->links() }}
-            </div>
+            <div class="mt-6">{{ $vehicles->links() }}</div>
         </main>
     </div>
+    @include('vehicles.drawer')
+    <script>
+        const vehicleSearch = document.querySelector('[data-vehicle-search]');
+        let searchTimer;
+        vehicleSearch.addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => vehicleSearch.form.requestSubmit(), 700);
+        });
+        document.addEventListener('click', (event) => {
+            document.querySelectorAll('[data-vehicle-menu][open]').forEach((menu) => {
+                if (!menu.contains(event.target)) menu.open = false;
+            });
+        });
+    </script>
 </body>
 </html>

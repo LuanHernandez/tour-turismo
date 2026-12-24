@@ -1,3 +1,6 @@
+@if ($name === 'edit')
+    <img src="{{ asset('images/figma/editar-icone.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
+@else
 @php
     $paths = match ($name) {
         'edit' => ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z'],
@@ -12,3 +15,4 @@
         <path d="{{ $path }}"/>
     @endforeach
 </svg>
+@endif

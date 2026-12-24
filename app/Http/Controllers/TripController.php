@@ -157,7 +157,7 @@ class TripController extends Controller
 );
 
 $allowedCategories = match ($vehicleType) {
-    'onibus', 'microonibus' => ['D', 'E', 'AD', 'AE'],
+    'onibus', 'microonibus', 'onibusrodoviario', 'onibusurbano', 'microonibusrodoviario' => ['D', 'E', 'AD', 'AE'],
 
     'carro', 'automovel' => [
         'B', 'C', 'D', 'E', 'AB', 'AC', 'AD', 'AE',

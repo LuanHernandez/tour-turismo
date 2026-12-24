@@ -108,3 +108,9 @@ Revisar o roteiro e gravar o vídeo final em até 15 minutos. Evitar exibir senh
 - O perfil e o formulário de edição abrem em um painel lateral. Dados pessoais e endereço são opcionais, preservando os cadastros existentes.
 - As fotos ficam no armazenamento privado e são servidas pela rota autenticada. Um motorista vinculado a uma viagem não pode ser excluído.
 - Os frames Home 2, 3 e 4 mostram dois cartões por linha, o menu Editar/Deletar e os painéis laterais de edição e perfil. O perfil permite atualizar a foto e editar os grupos de dados.
+
+## Veículos
+
+- A lista apresenta prefixo, placa, modelo, chassi, tipo, capacidade e ano, com pesquisa e filtro.
+- O painel lateral permite cadastrar e editar o veículo, sua bancada e as comodidades usando os SVGs fornecidos.
+- Veículos vinculados a viagens não podem ser excluídos. Ônibus rodoviário e urbano usam a validação de CNH das viagens.
