@@ -76,3 +76,10 @@ Revisar o roteiro e gravar o vídeo final em até 15 minutos. Evitar exibir senh
 - O modelo Trip relaciona cada viagem a um veículo e um motorista. As chaves estrangeiras impedem excluir registros vinculados.
 - Uma migration adicional incluiu nome, regra, valor da passagem e quantidade de passageiros, preservando a migration inicial.
 - As migrations foram executadas. A validação de horários, lotação e CNH será implementada no controller.
+
+## API REST — RNF03
+
+- O mesmo projeto Laravel expõe GET /api/trips para consultar todas as viagens em JSON.
+- A resposta contém uma lista em data com campos da viagem e o identificador do veículo. CPF e CNH dos motoristas ficam fora da resposta.
+- O endpoint é público nesta versão. O acesso foi conferido no navegador com uma viagem cadastrada.
+- Demonstrar a rota na apresentação e comparar os dados com a listagem do painel.
