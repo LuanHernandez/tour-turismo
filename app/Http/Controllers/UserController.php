@@ -11,12 +11,36 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(): View
-    {
-        $users = User::orderBy('name')->paginate(10);
+    public function index(Request $request): View
+{
+    $filters = $request->validate([
+        'q' => ['nullable', 'string', 'max:100'],
+        'sort' => ['nullable', 'in:name_asc,name_desc,newest'],
+    ]);
 
-        return view('users.index', compact('users'));
+    $query = User::query();
+
+    if (! empty($filters['q'])) {
+        $search = $filters['q'];
+
+        $query->where(function ($query) use ($search) {
+            $term = '%'.mb_strtolower($search).'%';
+
+            $query->whereRaw('LOWER(name) LIKE ?', [$term])
+                ->orWhereRaw('LOWER(email) LIKE ?', [$term]);
+        });
     }
+
+    match ($filters['sort'] ?? 'name_asc') {
+        'name_desc' => $query->orderByDesc('name'),
+        'newest' => $query->orderByDesc('id'),
+        default => $query->orderBy('name'),
+    };
+
+    $users = $query->paginate(10)->withQueryString();
+
+    return view('users.index', compact('users'));
+}
 
     public function create(): View
     {
@@ -59,6 +83,26 @@ $user->forceFill($data)->save();
         return redirect()
             ->route('users.index')
             ->with('success', 'Administrador atualizado com sucesso.');
+    }
+
+    public function block(Request $request, User $user): RedirectResponse
+    {
+        if ($request->user()->is($user)) {
+            return back()->withErrors(['user' => 'Você não pode bloquear sua própria conta.']);
+        }
+
+        $user->forceFill(['is_blocked' => true])->save();
+
+        return redirect()->route('users.index')
+            ->with('success', 'Usuário bloqueado com sucesso.');
+    }
+
+    public function unblock(User $user): RedirectResponse
+    {
+        $user->forceFill(['is_blocked' => false])->save();
+
+        return redirect()->route('users.index')
+            ->with('success', 'Usuário desbloqueado com sucesso.');
     }
 
     public function destroy(Request $request, User $user): RedirectResponse

@@ -16,7 +16,7 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        if (! Auth::attempt($credentials + ['is_blocked' => false])) {
             return back()
                 ->withErrors(['email' => 'E-mail ou senha incorretos.'])
                 ->withInput($request->only('email'));

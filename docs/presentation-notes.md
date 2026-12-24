@@ -83,3 +83,14 @@ Revisar o roteiro e gravar o vídeo final em até 15 minutos. Evitar exibir senh
 - A resposta contém uma lista em data com campos da viagem e o identificador do veículo. CPF e CNH dos motoristas ficam fora da resposta.
 - O endpoint é público nesta versão. O acesso foi conferido no navegador com uma viagem cadastrada.
 - Demonstrar a rota na apresentação e comparar os dados com a listagem do painel.
+
+## Gestão de usuários e navegação
+
+- A listagem de usuários permite pesquisar por nome ou e-mail e ordenar os resultados.
+- O menu de ações oferece edição, bloqueio, desbloqueio e exclusão. O bloqueio impede novos logins e encerra a sessão na próxima requisição.
+- A conta atual não pode bloquear ou excluir a si mesma. As ações foram cobertas por testes automatizados.
+- O perfil usa a inicial do nome. As notificações permanecem indisponíveis.
+- Os SVGs fornecidos pelo Figma foram incorporados à navegação e aos menus de usuários.
+- A edição e o cadastro de usuários abrem um painel lateral. A senha existente nunca é exibida, e uma nova senha exige confirmação.
+- A pesquisa de usuários é enviada após uma pausa na digitação. O filtro permite ordenar a listagem.
+- Clientes, Estatísticas, Contratos e Pacotes aparecem na navegação como opções ainda indisponíveis.

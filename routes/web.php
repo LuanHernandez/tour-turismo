@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\FirstAccessController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -19,7 +20,7 @@ Route::middleware('guest')->group(function () {
         ->name('login.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
     Route::get('/primeiro-acesso', [FirstAccessController::class, 'edit'])
         ->name('password.edit');
 
@@ -38,6 +39,11 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('users', UserController::class)
         ->except(['show']);
+
+    Route::patch('/users/{user}/block', [UserController::class, 'block'])
+        ->name('users.block');
+    Route::patch('/users/{user}/unblock', [UserController::class, 'unblock'])
+        ->name('users.unblock');
         
         Route::resource('trips', TripController::class)
     ->except(['show']);
