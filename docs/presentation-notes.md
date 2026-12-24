@@ -101,3 +101,10 @@ Revisar o roteiro e gravar o vídeo final em até 15 minutos. Evitar exibir senh
 - O filtro de status oferece Cancelada, Em andamento e Concluída. A listagem conserva os filtros ao trocar de página.
 - O administrador define o status na edição. A escolha é salva e exibida como texto na listagem. Registros antigos sem status aparecem como Em andamento.
 - O formulário de viagem organiza os dados da viagem, do veículo e do motorista em seções. A matrícula exibida vem do cadastro do motorista.
+
+## Motoristas
+
+- A listagem usa cartões com foto, nome e e-mail. A pesquisa consulta nome, e-mail e matrícula, e o filtro permite selecionar a categoria da CNH.
+- O perfil e o formulário de edição abrem em um painel lateral. Dados pessoais e endereço são opcionais, preservando os cadastros existentes.
+- As fotos ficam no armazenamento privado e são servidas pela rota autenticada. Um motorista vinculado a uma viagem não pode ser excluído.
+- Os frames Home 2, 3 e 4 mostram dois cartões por linha, o menu Editar/Deletar e os painéis laterais de edição e perfil. O perfil permite atualizar a foto e editar os grupos de dados.

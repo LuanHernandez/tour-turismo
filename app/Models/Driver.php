@@ -12,6 +12,14 @@ class Driver extends Model
     protected $fillable = [
         'name',
         'registration_number',
+        'birth_date',
+        'rg',
+        'address',
+        'address_number',
+        'city',
+        'state',
+        'postal_code',
+        'photo_path',
         'cpf',
         'cnh_number',
         'cnh_category',
@@ -24,6 +32,7 @@ class Driver extends Model
     {
         return [
             'cnh_expires_at' => 'date',
+            'birth_date' => 'date',
         ];
     }
 }

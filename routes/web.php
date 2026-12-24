@@ -34,6 +34,8 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
     Route::resource('vehicles', VehicleController::class)
         ->except(['show']);
 
+    Route::get('/drivers/{driver}/photo', [DriverController::class, 'photo'])->name('drivers.photo');
+    Route::patch('/drivers/{driver}/photo', [DriverController::class, 'updatePhoto'])->name('drivers.photo.update');
     Route::resource('drivers', DriverController::class)
         ->except(['show']);
 

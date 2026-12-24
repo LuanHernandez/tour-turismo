@@ -27,3 +27,11 @@
 [data-date-input]::-webkit-calendar-picker-indicator {
     display: none;
 }
+
+.driver-panel-scroll {
+    scrollbar-width: none;
+}
+
+.driver-panel-scroll::-webkit-scrollbar {
+    display: none;
+}
