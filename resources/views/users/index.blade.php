@@ -8,16 +8,8 @@
 </head>
 <body class="bg-gray-100 text-gray-800">
     <div class="min-h-screen md:flex">
-        <aside class="bg-[#533d70] p-6 text-white md:w-60">
-            <h1 class="mb-8 text-2xl font-bold">COINPEL</h1>
-
-            <nav class="space-y-3">
-                <a class="block" href="{{ route('dashboard') }}">Painel</a>
-                <a class="block" href="{{ route('vehicles.index') }}">Veículos</a>
-                <a class="block" href="{{ route('drivers.index') }}">Motoristas</a>
-                <a class="block font-bold" href="{{ route('users.index') }}">Usuários</a>
-            </nav>
-        </aside>
+        
+        @include('partials.sidebar')
 
         <main class="min-w-0 flex-1 p-6 md:p-10">
             <div class="mb-6 flex flex-wrap items-center justify-between gap-4">

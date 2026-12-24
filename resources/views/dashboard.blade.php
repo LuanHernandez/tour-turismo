@@ -8,17 +8,8 @@
 </head>
 <body class="bg-gray-50 text-gray-800">
     <div class="min-h-screen md:flex">
-        <aside class="bg-[#533d70] p-6 text-white md:w-60">
-            <h1 class="mb-8 text-2xl font-bold">COINPEL</h1>
-
-            <nav class="space-y-3">
-                <p class="font-semibold">Painel</p>
-                <p>Viagens</p>
-                <p>Veículos</p>
-                <p>Motoristas</p>
-                <p>Usuários</p>
-            </nav>
-        </aside>
+        
+        @include('partials.sidebar')
 
         <main class="flex-1 p-6 md:p-10">
             <header class="mb-10 flex items-center justify-between gap-4">
