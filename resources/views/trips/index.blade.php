@@ -9,7 +9,7 @@
 <body class="bg-[#f8f8f8] text-[#383838]">
     <div class="min-h-screen md:flex">
         @include('partials.sidebar')
-        <main class="min-w-0 flex-1 p-4 md:p-6">
+        <main class="w-full min-w-0 flex-1 p-4 md:w-auto md:p-6">
             <div class="mb-6 flex flex-wrap items-center gap-3">
                 <a href="{{ route('trips.create') }}" class="rounded bg-[#593E75] px-4 py-2 text-sm font-semibold text-white">
                     + Adicionar viagem
@@ -30,7 +30,7 @@
                             <button type="submit" class="mt-3 w-full rounded bg-[#593E75] p-2 text-sm text-white">Aplicar</button>
                         </div>
                     </details>
-                    <div class="relative ml-auto min-w-0 flex-1 sm:max-w-xs">
+                    <div class="relative order-last w-full md:order-none md:ml-auto md:w-auto md:min-w-48 md:flex-1 md:max-w-xs">
                         <input type="search" name="q" value="{{ request('q') }}" placeholder="Pesquisar viagem"
                                aria-label="Pesquisar viagem" data-trip-search
                                class="w-full rounded border border-gray-200 bg-white py-2 pr-10 pl-3 text-sm shadow-sm">
@@ -47,9 +47,9 @@
                 <p class="mb-4 rounded bg-green-100 p-3 text-green-800">{{ session('success') }}</p>
             @endif
 
-            <div class="overflow-x-auto rounded bg-white">
-                <table class="w-full text-left text-sm">
-                    <thead class="border-b border-gray-200">
+            <div class="md:rounded md:bg-white">
+                <table class="block w-full text-left text-sm md:table">
+                    <thead class="hidden border-b border-gray-200 md:table-header-group">
                         <tr>
                             @foreach (['Status', 'Nome', 'Data', 'Horário', 'Rota', 'Veículo', 'Regra', 'Motorista'] as $heading)
                                 <th scope="col" class="whitespace-nowrap px-3 py-4 font-medium">{{ $heading }}</th>
@@ -57,20 +57,28 @@
                             <th scope="col" class="px-3 py-4"><span class="sr-only">Opções da viagem</span></th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="grid gap-3 md:table-row-group">
                         @forelse ($trips as $trip)
                             @php
                                 $status = $trip->effectiveStatus();
                             @endphp
-                            <tr class="border-b border-gray-200">
-                                <td class="whitespace-nowrap px-3 py-4">
+                            <tr class="relative grid grid-cols-2 gap-x-3 rounded border border-gray-200 bg-white p-3 md:table-row md:border-0 md:border-b md:p-0">
+                                <td class="block min-w-0 py-1 md:table-cell md:px-3 md:py-4">
+                                    <span class="block text-xs font-medium text-gray-500 md:hidden">Status</span>
                                     {{ \App\Models\Trip::STATUS_LABELS[$status] }}
                                 </td>
-                                <td class="px-3 py-4">{{ $trip->name }}</td>
-                                <td class="whitespace-nowrap px-3 py-4">{{ $trip->departure_at->format('d/m/Y') }}</td>
-                                <td class="whitespace-nowrap px-3 py-4">{{ $trip->departure_at->format('H:i') }}</td>
-                                <td class="px-3 py-4">
-                                    <span class="inline-flex items-center gap-2">
+                                <td class="block min-w-0 break-words py-1 md:table-cell md:px-3 md:py-4">
+                                    <span class="block text-xs font-medium text-gray-500 md:hidden">Nome</span>{{ $trip->name }}
+                                </td>
+                                <td class="block py-1 md:table-cell md:px-3 md:py-4">
+                                    <span class="block text-xs font-medium text-gray-500 md:hidden">Data</span>{{ $trip->departure_at->format('d/m/Y') }}
+                                </td>
+                                <td class="block py-1 md:table-cell md:px-3 md:py-4">
+                                    <span class="block text-xs font-medium text-gray-500 md:hidden">Horário</span>{{ $trip->departure_at->format('H:i') }}
+                                </td>
+                                <td class="block min-w-0 break-words py-1 md:table-cell md:px-3 md:py-4">
+                                    <span class="block text-xs font-medium text-gray-500 md:hidden">Rota</span>
+                                    <span class="inline-flex flex-wrap items-center gap-2">
                                         {{ $trip->origin }}
                                         <svg class="h-[14px] w-[8px] shrink-0" viewBox="0 0 8 14" fill="none"
                                              stroke="#212121" stroke-width="2" stroke-linecap="round"
@@ -80,10 +88,16 @@
                                         {{ $trip->destination }}
                                     </span>
                                 </td>
-                                <td class="whitespace-nowrap px-3 py-4">{{ $trip->vehicle->prefix }} - {{ $trip->vehicle->vehicle_type }}</td>
-                                <td class="px-3 py-4">{{ $trip->trip_rule }}</td>
-                                <td class="px-3 py-4">{{ $trip->driver->name }}</td>
-                                <td class="px-3 py-4">
+                                <td class="block min-w-0 break-words py-1 md:table-cell md:px-3 md:py-4">
+                                    <span class="block text-xs font-medium text-gray-500 md:hidden">Veículo</span>{{ $trip->vehicle->prefix }} - {{ $trip->vehicle->vehicle_type }}
+                                </td>
+                                <td class="block min-w-0 break-words py-1 md:table-cell md:px-3 md:py-4">
+                                    <span class="block text-xs font-medium text-gray-500 md:hidden">Regra</span>{{ $trip->trip_rule }}
+                                </td>
+                                <td class="block min-w-0 break-words py-1 md:table-cell md:px-3 md:py-4">
+                                    <span class="block text-xs font-medium text-gray-500 md:hidden">Motorista</span>{{ $trip->driver->name }}
+                                </td>
+                                <td class="col-span-2 justify-self-end md:table-cell md:px-3 md:py-4">
                                         <button type="button" popovertarget="trip-actions-{{ $trip->id }}" data-trip-actions
                                                 class="cursor-pointer rounded px-2 py-1 font-bold tracking-widest"
                                                 aria-label="Opções para {{ $trip->name }}">•••</button>

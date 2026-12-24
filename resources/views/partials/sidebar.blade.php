@@ -1,40 +1,19 @@
-@php
-    $links = [
-        'Clientes' => [null, null, 'clientes.svg'],
-        'Motoristas' => ['drivers.index', 'drivers.*', 'motoristas.svg'],
-        'Estatísticas' => [null, null, 'estatisticas.svg'],
-        'Veículos' => ['vehicles.index', 'vehicles.*', 'veiculos.svg'],
-        'Viagens' => ['trips.index', 'trips.*', 'viagens.svg'],
-        'Contratos' => [null, null, 'contratos.svg'],
-        'Pacotes' => [null, null, 'pacotes.svg'],
-    ];
-@endphp
-
-<aside class="bg-[#593E75] px-4 py-7 text-white md:w-[188px] md:shrink-0">
-    <a href="{{ route('dashboard') }}" aria-label="Voltar ao painel">
-        <img src="{{ asset('images/coinpel.png') }}" alt="COINPEL"
-             class="mx-auto mb-8 w-24 brightness-0 invert">
-    </a>
-
-    <nav aria-label="Menu principal" class="grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-5">
-        @foreach ($links as $label => [$route, $pattern, $image])
-            @php
-                $active = $pattern && request()->routeIs($pattern);
-            @endphp
-            @if ($route)
-                <a href="{{ route($route) }}" aria-label="{{ $label }}"
-                   @if ($active) aria-current="page" @endif
-                   @class(['flex min-h-12 items-center rounded px-1', 'bg-white/20' => $active, 'hover:bg-white/10' => ! $active])>
-            @else
-                <span aria-label="{{ $label }}" aria-disabled="true" title="Disponível futuramente"
-                      class="flex min-h-12 items-center px-1">
-            @endif
-                <img src="{{ asset('images/figma/'.$image) }}" alt="" class="block h-auto max-w-full">
-            @if ($route)
-                </a>
-            @else
-                </span>
-            @endif
-        @endforeach
-    </nav>
+<aside class="w-full bg-[#593E75] px-4 py-3 text-white md:w-[188px] md:shrink-0 md:py-7">
+    <div class="flex items-center justify-between md:block">
+        <a href="{{ route('dashboard') }}" aria-label="Voltar ao painel">
+            <img src="{{ asset('images/coinpel.png') }}" alt="COINPEL"
+                 class="w-20 brightness-0 invert md:mx-auto md:mb-8 md:w-24">
+        </a>
+        <details class="relative md:hidden">
+            <summary class="cursor-pointer list-none rounded bg-white/15 px-4 py-2 text-sm [&::-webkit-details-marker]:hidden">
+                Menu
+            </summary>
+            <div class="absolute top-full right-0 z-40 mt-2 w-48 rounded bg-[#593E75] p-2 shadow-lg">
+                @include('partials.sidebar-links')
+            </div>
+        </details>
+    </div>
+    <div class="hidden md:block">
+        @include('partials.sidebar-links')
+    </div>
 </aside>

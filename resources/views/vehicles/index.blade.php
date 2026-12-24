@@ -32,7 +32,7 @@
                         <button class="rounded bg-[#593E75] p-2 text-sm text-white">Aplicar</button>
                     </form>
                 </details>
-                <form method="GET" action="{{ route('vehicles.index') }}" class="relative ml-auto min-w-0 flex-1 sm:max-w-xs">
+                <form method="GET" action="{{ route('vehicles.index') }}" class="relative order-last w-full md:order-none md:ml-auto md:w-auto md:min-w-48 md:flex-1 md:max-w-xs">
                     <input name="q" type="search" value="{{ request('q') }}" placeholder="Pesquisar veículo" aria-label="Pesquisar veículo"
                            data-vehicle-search class="w-full rounded border border-gray-200 bg-white py-2 pr-10 pl-3 text-sm shadow-sm">
                     <input type="hidden" name="type" value="{{ request('type') }}">
@@ -51,9 +51,9 @@
                     @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
                 </div>
             @endif
-            <div class="overflow-x-auto md:overflow-visible">
-                <table class="w-full text-left text-sm">
-                    <thead>
+            <div>
+                <table class="block w-full text-left text-sm md:table">
+                    <thead class="hidden md:table-header-group">
                         <tr class="border-b border-gray-200">
                             @foreach (['Prefixo', 'Placa', 'Modelo', 'Chassi', 'Tipo de veículo', 'Capacidade', 'Ano'] as $heading)
                                 <th class="px-3 py-4 font-medium">{{ $heading }}</th>
@@ -61,13 +61,16 @@
                             <th class="w-12"><span class="sr-only">Opções do veículo</span></th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="grid gap-3 md:table-row-group">
                         @forelse ($vehicles as $vehicle)
-                            <tr class="border-b border-gray-200 text-gray-500">
-                                @foreach (['prefix', 'plate', 'model', 'chassis', 'vehicle_type', 'capacity', 'year'] as $field)
-                                    <td class="px-3 py-4">{{ $vehicle->{$field} ?? '—' }}</td>
+                            <tr class="relative grid grid-cols-2 gap-x-3 rounded border border-gray-200 bg-white p-3 text-gray-500 md:table-row md:border-0 md:border-b md:bg-transparent">
+                                @foreach (['prefix' => 'Prefixo', 'plate' => 'Placa', 'model' => 'Modelo', 'chassis' => 'Chassi', 'vehicle_type' => 'Tipo de veículo', 'capacity' => 'Capacidade', 'year' => 'Ano'] as $field => $label)
+                                    <td class="block min-w-0 break-words py-1 md:table-cell md:px-3 md:py-4">
+                                        <span class="block text-xs font-medium text-gray-600 md:hidden">{{ $label }}</span>
+                                        {{ $vehicle->{$field} ?? '—' }}
+                                    </td>
                                 @endforeach
-                                <td class="px-3 py-4">
+                                <td class="col-span-2 justify-self-end md:table-cell md:px-3 md:py-4">
                                     <details class="relative" data-vehicle-menu>
                                         <summary class="cursor-pointer list-none px-2 font-bold tracking-widest text-[#383838] [&::-webkit-details-marker]:hidden" aria-label="Opções de {{ $vehicle->prefix }}">•••</summary>
                                         <div class="absolute right-0 z-20 mt-1 grid w-40 gap-1.5">
