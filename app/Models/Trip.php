@@ -10,6 +10,16 @@ class Trip extends Model
 {
     use HasFactory;
 
+    public const STATUS_LABELS = [
+        'cancelled' => 'Cancelada',
+        'in_progress' => 'Em andamento',
+        'finished' => 'Concluída',
+    ];
+
+    protected $attributes = [
+        'status' => 'in_progress',
+    ];
+
     protected $fillable = [
         'name',
         'trip_rule',
@@ -21,6 +31,7 @@ class Trip extends Model
         'passenger_count',
         'vehicle_id',
         'driver_id',
+        'status',
     ];
 
     protected function casts(): array
@@ -31,6 +42,13 @@ class Trip extends Model
             'ticket_price' => 'decimal:2',
             'passenger_count' => 'integer',
         ];
+    }
+
+    public function effectiveStatus(): string
+    {
+        return array_key_exists($this->status ?? '', self::STATUS_LABELS)
+            ? $this->status
+            : 'in_progress';
     }
 
     public function vehicle(): BelongsTo

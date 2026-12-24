@@ -23,3 +23,7 @@
 @media (prefers-reduced-motion: reduce) {
     #user-drawer[open] { animation: none; }
 }
+
+[data-date-input]::-webkit-calendar-picker-indicator {
+    display: none;
+}

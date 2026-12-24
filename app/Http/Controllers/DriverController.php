@@ -60,6 +60,7 @@ class DriverController extends Controller
     ): array {
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'registration_number' => ['nullable', 'string', 'max:50'],
             'cpf' => [
                 'required',
                 'string',

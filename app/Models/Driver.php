@@ -11,6 +11,7 @@ class Driver extends Model
 
     protected $fillable = [
         'name',
+        'registration_number',
         'cpf',
         'cnh_number',
         'cnh_category',

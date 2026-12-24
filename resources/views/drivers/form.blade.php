@@ -4,6 +4,7 @@
 
     $fields = [
         'name' => 'Nome',
+        'registration_number' => 'Matrícula',
         'cpf' => 'CPF',
         'cnh_number' => 'Número da CNH',
         'phone' => 'Telefone',

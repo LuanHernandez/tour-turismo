@@ -14,11 +14,41 @@ use Illuminate\View\View;
 
 class TripController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $trips = Trip::with(['vehicle', 'driver'])
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:cancelled,in_progress,finished'],
+        ]);
+
+        $query = Trip::with(['vehicle', 'driver']);
+
+        if (! empty($filters['q'])) {
+            $term = '%'.mb_strtolower($filters['q']).'%';
+            $query->where(function ($query) use ($term) {
+                $query->whereRaw('LOWER(name) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(origin) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(destination) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(trip_rule) LIKE ?', [$term])
+                    ->orWhereHas('vehicle', fn ($vehicle) => $vehicle->whereRaw('LOWER(name) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(prefix) LIKE ?', [$term]))
+                    ->orWhereHas('driver', fn ($driver) => $driver->whereRaw('LOWER(name) LIKE ?', [$term]));
+            });
+        }
+
+        if ($status = $filters['status'] ?? null) {
+            $query->where(function ($query) use ($status) {
+                $query->where('status', $status);
+                if ($status === 'in_progress') {
+                    $query->orWhereNull('status')->orWhere('status', 'scheduled');
+                }
+            });
+        }
+
+        $trips = $query
             ->orderByDesc('departure_at')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         return view('trips.index', compact('trips'));
     }
@@ -47,7 +77,7 @@ class TripController extends Controller
 
     public function update(Request $request, Trip $trip): RedirectResponse
     {
-        $trip->update($this->validateTrip($request));
+        $trip->update($this->validateTrip($request, $trip));
 
         return redirect()
             ->route('trips.index')
@@ -71,9 +101,20 @@ class TripController extends Controller
         ];
     }
 
-    private function validateTrip(Request $request): array
+    private function validateTrip(Request $request, ?Trip $trip = null): array
     {
+        if ($request->hasAny(['departure_date', 'departure_time'])) {
+            $date = $request->input('departure_date');
+            $time = $request->input('departure_time');
+            $request->merge([
+                'departure_at' => is_string($date) && is_string($time) ? $date.'T'.$time : null,
+            ]);
+        }
+
+        $unchangedDeparture = $trip && $request->input('departure_at') === $trip->departure_at->format('Y-m-d\TH:i');
+
         $data = $request->validate([
+            'status' => ['required', 'in:cancelled,in_progress,finished'],
             'name' => ['required', 'string', 'max:255'],
             'trip_rule' => ['required', 'string', 'max:255'],
             'origin' => ['required', 'string', 'max:255'],
@@ -81,11 +122,11 @@ class TripController extends Controller
             'departure_at' => [
     'required',
     'date_format:Y-m-d\TH:i',
-    'after_or_equal:'.now()->startOfMinute()->toDateTimeString(),
+    ...($unchangedDeparture ? [] : ['after_or_equal:'.now()->startOfMinute()->toDateTimeString()]),
     'before_or_equal:2099-12-31 23:59',
 ],
 'arrival_at' => [
-    'required',
+    'nullable',
     'date_format:Y-m-d\TH:i',
     'after:departure_at',
     'before_or_equal:2099-12-31 23:59',

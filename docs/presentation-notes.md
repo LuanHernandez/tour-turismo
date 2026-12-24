@@ -94,3 +94,10 @@ Revisar o roteiro e gravar o vídeo final em até 15 minutos. Evitar exibir senh
 - A edição e o cadastro de usuários abrem um painel lateral. A senha existente nunca é exibida, e uma nova senha exige confirmação.
 - A pesquisa de usuários é enviada após uma pausa na digitação. O filtro permite ordenar a listagem.
 - Clientes, Estatísticas, Contratos e Pacotes aparecem na navegação como opções ainda indisponíveis.
+
+## Listagem de viagens
+
+- A listagem permite pesquisar pelo nome, origem, destino, regra, veículo, prefixo ou motorista.
+- O filtro de status oferece Cancelada, Em andamento e Concluída. A listagem conserva os filtros ao trocar de página.
+- O administrador define o status na edição. A escolha é salva e exibida como texto na listagem. Registros antigos sem status aparecem como Em andamento.
+- O formulário de viagem organiza os dados da viagem, do veículo e do motorista em seções. A matrícula exibida vem do cadastro do motorista.
