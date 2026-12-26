@@ -11,17 +11,17 @@
         @include('partials.sidebar')
 
         <main class="min-w-0 flex-1 p-4 md:p-6">
-            <div class="mb-8 flex flex-wrap items-center gap-3">
+            <div class="mb-2 flex flex-wrap items-center gap-3">
                 <a href="{{ route('users.create') }}"
                    data-user-drawer data-action="{{ route('users.store') }}"
-                   class="rounded bg-[#593E75] px-4 py-2 text-sm font-semibold text-white">
+                   class="flex h-[38px] w-[159px] items-center justify-center whitespace-nowrap rounded bg-[#593E75] text-sm font-semibold text-white">
                     + Adicionar usuário
                 </a>
 
                 <form method="GET" action="{{ route('users.index') }}"
                       class="contents">
                     <details class="relative" data-menu>
-                        <summary class="cursor-pointer list-none rounded bg-white px-5 py-2 text-sm font-semibold shadow-sm [&::-webkit-details-marker]:hidden">
+                        <summary class="flex h-[38px] w-[112px] cursor-pointer list-none items-center justify-center rounded bg-white text-sm font-semibold shadow-sm [&::-webkit-details-marker]:hidden">
                             Filtrar
                         </summary>
                         <div class="absolute left-0 z-20 mt-2 w-48 rounded bg-white p-3 shadow-lg">
@@ -67,26 +67,26 @@
                 </div>
             @endif
 
-            <div class="rounded bg-white shadow-sm">
+            <div class="-mx-4 md:-mx-6">
                 <table class="w-full table-fixed text-left text-sm">
                     <thead class="border-b border-gray-200">
                         <tr>
-                            <th class="w-[35%] p-3 font-medium">Usuário</th>
-                            <th class="p-3 font-medium">E-mail</th>
-                            <th class="w-14 p-3"><span class="sr-only">Ações</span></th>
+                            <th class="w-[30%] px-4 py-3 font-medium md:w-[275px] md:px-8">Usuário</th>
+                            <th class="px-4 py-3 font-medium md:px-8">E-mail</th>
+                            <th class="w-20 py-3 pr-4 md:w-24 md:pr-8"><span class="sr-only">Ações</span></th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($users as $user)
                             <tr class="border-b border-gray-200">
-                                <td class="break-words p-3">
+                                <td class="break-words px-4 py-5 text-gray-500 md:px-8">
                                     {{ $user->name }}
                                     @if ($user->is_blocked)
                                         <span class="block text-xs text-red-700">Bloqueado</span>
                                     @endif
                                 </td>
-                                <td class="break-all p-3 text-gray-500">{{ $user->email }}</td>
-                                <td class="p-2 text-right">
+                                <td class="break-all px-4 py-5 text-gray-500 md:px-8">{{ $user->email }}</td>
+                                <td class="py-5 pr-4 text-right md:pr-8">
                                     <details class="relative inline-block text-left" data-menu>
                                         <summary aria-label="Ações para {{ $user->name }}"
                                                  class="cursor-pointer list-none rounded px-2 py-1 font-bold tracking-widest [&::-webkit-details-marker]:hidden">
