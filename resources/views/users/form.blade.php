@@ -62,17 +62,12 @@
                                @required(! $editing)
                                class="w-full rounded border border-gray-300 p-3">
 
-                        @if ($editing)
-                            <p class="mt-1 text-sm text-gray-600">
-                                Deixe em branco para manter a senha atual.
-                            </p>
-                        @endif
-
                         @error('password')
                             <p class="text-sm text-red-700">{{ $message }}</p>
                         @enderror
                     </div>
 
+                    @unless ($editing)
                     <div>
                         <label for="password_confirmation" class="mb-1 block font-medium">
                             Confirmar senha
@@ -81,6 +76,7 @@
                                type="password" autocomplete="new-password"
                                class="w-full rounded border border-gray-300 p-3">
                     </div>
+                    @endunless
                 </div>
 
                 <button type="submit"

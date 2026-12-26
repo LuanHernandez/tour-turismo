@@ -122,8 +122,6 @@
                                                         Deletar usuário
                                                     </button>
                                                 </form>
-                                            @else
-                                                <span class="block px-3 py-2 text-xs text-gray-500">Sua própria conta</span>
                                             @endif
                                         </div>
                                     </details>

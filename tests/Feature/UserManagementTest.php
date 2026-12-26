@@ -34,6 +34,35 @@ class UserManagementTest extends TestCase
         $this->assertFalse($admin->fresh()->is_blocked);
     }
 
+    public function test_admin_can_update_password_without_confirmation(): void
+    {
+        $admin = User::factory()->create();
+        $user = User::factory()->create();
+
+        $this->actingAs($admin)->put(route('users.update', $user), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'password' => 'nova-senha-segura',
+        ])->assertRedirect(route('users.index'))->assertSessionHasNoErrors();
+
+        $this->assertTrue(Hash::check('nova-senha-segura', $user->fresh()->password));
+        $this->assertTrue($user->fresh()->must_change_password);
+    }
+
+    public function test_admin_can_keep_password_when_editing(): void
+    {
+        $admin = User::factory()->create();
+        $user = User::factory()->create();
+        $originalPassword = $user->password;
+
+        $this->actingAs($admin)->put(route('users.update', $user), [
+            'name' => 'Nome atualizado',
+            'email' => $user->email,
+        ])->assertRedirect(route('users.index'))->assertSessionHasNoErrors();
+
+        $this->assertSame($originalPassword, $user->fresh()->password);
+    }
+
     public function test_blocked_user_cannot_log_in_or_keep_a_session(): void
     {
         $user = User::factory()->create();

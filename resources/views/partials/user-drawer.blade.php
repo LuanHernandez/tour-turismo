@@ -1,17 +1,19 @@
 <dialog id="user-drawer"
-        class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[459px] bg-white p-0 text-[#383838] shadow-xl backdrop:bg-black/15">
+class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[430px] bg-[#FFFFFF] p-0 text-[#383838] shadow-[-6px_0_18px_rgba(0,0,0,0.12)] backdrop:bg-black/15">
     <div class="flex h-full flex-col px-7 py-5">
         <header class="mb-8 grid grid-cols-[1fr_auto_1fr] items-center">
             <button type="button" data-drawer-close aria-label="Fechar"
-                    class="justify-self-start p-2 text-xl text-gray-500">×</button>
+                    class="justify-self-start p-2 text-gray-400">
+                @include('partials.panel-icon', ['name' => 'close'])
+            </button>
             <h2 class="text-lg font-semibold">Usuário</h2>
             <form id="drawer-delete" method="POST" class="justify-self-end"
                   onsubmit="return confirm('Excluir este usuário permanentemente?')">
                 @csrf
                 @method('DELETE')
                 <button id="drawer-delete-button" type="submit" disabled aria-label="Deletar usuário"
-                        title="Disponível ao editar um usuário" class="p-2 text-gray-500 disabled:opacity-50">
-                    @include('partials.user-action-icon', ['name' => 'delete'])
+                        title="Disponível ao editar um usuário" class="p-2 text-gray-400 disabled:opacity-50">
+                    @include('partials.panel-icon', ['name' => 'delete'])
                 </button>
             </form>
         </header>
@@ -35,9 +37,8 @@
                     <label for="drawer-password" class="mb-2 block text-sm">Senha provisória:</label>
                     <input id="drawer-password" name="password" type="password" minlength="8" autocomplete="new-password"
                            class="w-full rounded border border-gray-300 px-3 py-2">
-                    <p id="drawer-password-help" class="mt-1 text-xs text-gray-500" hidden>Deixe em branco para manter a senha atual.</p>
                 </div>
-                <div>
+                <div id="drawer-confirmation-field">
                     <label for="drawer-confirmation" class="mb-2 block text-sm">Confirmar senha:</label>
                     <input id="drawer-confirmation" name="password_confirmation" type="password" minlength="8"
                            autocomplete="new-password" class="w-full rounded border border-gray-300 px-3 py-2">
@@ -49,8 +50,8 @@
                 </div>
             @endif
             <footer class="mt-auto grid gap-3 pt-6">
-                <button type="submit" class="rounded bg-[#593E75] px-4 py-3 text-white">Finalizar cadastro</button>
-                <button type="button" data-drawer-close class="rounded border border-gray-600 px-4 py-3">Cancelar</button>
+                <button type="submit" class="rounded bg-[#593E75] px-4 py-2 text-white">Finalizar cadastro</button>
+                <button type="button" data-drawer-close class="rounded border border-gray-600 px-4 py-2">Cancelar</button>
             </footer>
         </form>
     </div>
@@ -84,7 +85,8 @@
             field('confirmation').value = '';
             field('password').required = !editing;
             field('confirmation').required = !editing;
-            field('password-help').hidden = !editing;
+            field('confirmation').disabled = editing;
+            field('confirmation-field').hidden = editing;
             const deleteButton = field('delete-button');
             deleteButton.disabled = !data.delete;
             deleteButton.title = data.delete ? 'Deletar usuário' : 'Disponível ao editar outro usuário';

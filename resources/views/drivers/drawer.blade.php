@@ -4,19 +4,20 @@
         ? ['id' => $restoreDriverId ?: null, 'action' => $restoreDriverId ? route('drivers.update', $restoreDriverId) : route('drivers.store')]
         : null;
 @endphp
-<dialog id="driver-drawer" class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[520px] bg-white p-0 text-[#383838] shadow-xl backdrop:bg-black/15">
+<dialog id="driver-drawer" class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[430px] bg-[#FFFFFF] p-0 text-[#383838] shadow-[-6px_0_18px_rgba(0,0,0,0.12)] backdrop:bg-black/15">
     <div class="flex h-full flex-col p-6">
-        <header class="mb-5 flex items-center justify-between">
-            <button type="button" data-close-driver aria-label="Fechar" class="px-2 text-xl text-gray-500">×</button>
-            <h2 id="driver-drawer-title" class="text-lg font-semibold">Motorista</h2>
-            <form id="driver-delete" method="POST" hidden onsubmit="return confirm('Excluir este motorista?')">
+        <header class="mb-5 grid grid-cols-[1fr_auto_1fr] items-center">
+            <button type="button" data-close-driver aria-label="Fechar" class="col-start-1 row-start-1 justify-self-start p-2 text-gray-400">
+                @include('partials.panel-icon', ['name' => 'close'])
+            </button>
+            <h2 id="driver-drawer-title" class="col-start-2 row-start-1 text-center text-lg font-semibold">Motorista</h2>
+            <form id="driver-delete" method="POST" hidden class="col-start-3 row-start-1 justify-self-end" onsubmit="return confirm('Excluir este motorista?')">
                 @csrf
                 @method('DELETE')
-                <button type="submit" aria-label="Deletar motorista" class="px-2 text-gray-500">
-                    @include('partials.user-action-icon', ['name' => 'delete'])
+                <button type="submit" aria-label="Deletar motorista" class="p-2 text-gray-400">
+                    @include('partials.panel-icon', ['name' => 'delete'])
                 </button>
             </form>
-            <span id="driver-delete-placeholder" class="w-8"></span>
         </header>
         <div class="relative min-h-0 flex-1">
         <div id="driver-panel-scroll" tabindex="0" class="driver-panel-scroll h-full overflow-y-auto pr-3">
@@ -114,7 +115,8 @@
             name: 'Nome completo', email: 'E-mail', birth_date: 'Data de nascimento',
             registration_number: 'Matrícula', cpf: 'CPF', rg: 'RG', cnh_number: 'Número da CNH',
             cnh_category: 'Categoria da CNH', cnh_expires_at: 'Validade da CNH',
-            address: 'Logradouro', address_number: 'Número', city: 'Cidade', state: 'UF', postal_code: 'CEP', phone: 'Telefone'
+            address: 'Logradouro', address_number: 'Número', city: 'Cidade', state: 'UF', postal_code: 'CEP',
+            address_complement: 'Complemento', reference_point: 'Ponto de referência', phone: 'Telefone'
         };
         const show = () => {
             if (!dialog.open) dialog.showModal();
@@ -125,13 +127,15 @@
             selected = data;
             profile.hidden = true;
             form.hidden = false;
-            title.textContent = data?.id ? 'Editar motorista' : 'Novo motorista';
+            title.textContent = data?.id ? 'Motorista' : 'Novo motorista';
             form.action = data?.update || data?.action || createAction;
             method.disabled = !data?.id;
             id.value = data?.id || '';
             setDelete(data);
+            form.elements.photo.required = !data?.photo && !data?.id;
             if (!restore) {
                 Object.keys(fields).forEach((key) => { form.elements[key].value = data?.[key] || ''; });
+                form.elements.cpf.dispatchEvent(new Event('input', { bubbles: true }));
                 form.elements.photo.value = '';
             }
             show();
@@ -144,11 +148,11 @@
             const list = document.getElementById('driver-profile-data');
             list.replaceChildren();
             const groups = {
-                'Dados pessoais': ['name', 'birth_date', 'registration_number', 'cpf', 'rg'],
-                'Endereço': ['postal_code', 'address', 'address_number', 'city', 'state'],
-                'Contato': ['email', 'phone'],
-                'CNH': ['cnh_number', 'cnh_category', 'cnh_expires_at']
+                'Dados pessoais': ['name', 'birth_date', 'cpf', 'rg'],
+                'Endereço': ['postal_code', 'address', 'address_number', 'city_state'],
+                'Contato': ['email', 'phone']
             };
+            const profileLabels = { name: 'Nome', address: 'Endereço', city_state: 'Cidade/Estado' };
             Object.entries(groups).forEach(([group, keys]) => {
                 const section = document.createElement('section');
                 const heading = document.createElement('button');
@@ -158,7 +162,7 @@
                 const icon = document.createElement('img');
                 icon.src = @js(asset('images/figma/editar-icone.svg'));
                 icon.alt = '';
-                icon.className = 'h-[18px] w-[18px]';
+                icon.className = 'h-[18px] w-[18px] opacity-50 grayscale';
                 heading.append(icon);
                 heading.setAttribute('aria-label', 'Editar ' + group);
                 heading.addEventListener('click', () => edit(data));
@@ -166,9 +170,10 @@
                 keys.forEach((key) => {
                     const row = document.createElement('p');
                     let value = data[key] || 'Não informado';
+                    if (key === 'city_state') value = [data.city, data.state].filter(Boolean).join(' / ') || 'Não informado';
                     if (data[key] && ['birth_date', 'cnh_expires_at'].includes(key)) value = data[key].split('-').reverse().join('/');
                     row.className = 'mb-1 text-sm text-gray-500';
-                    row.textContent = fields[key] + ': ' + value;
+                    row.textContent = (profileLabels[key] || fields[key]) + ': ' + value;
                     section.append(row);
                 });
                 list.append(section);
@@ -186,7 +191,6 @@
         function setDelete(data) {
             const deletion = document.getElementById('driver-delete');
             deletion.hidden = !data?.delete;
-            document.getElementById('driver-delete-placeholder').hidden = Boolean(data?.delete);
             if (data?.delete) deletion.action = data.delete;
         }
         document.addEventListener('click', (event) => {

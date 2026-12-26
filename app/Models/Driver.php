@@ -16,6 +16,8 @@ class Driver extends Model
         'rg',
         'address',
         'address_number',
+        'address_complement',
+        'reference_point',
         'city',
         'state',
         'postal_code',

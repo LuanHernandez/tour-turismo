@@ -134,7 +134,7 @@ $user->forceFill($data)->save();
                 $user ? 'nullable' : 'required',
                 'string',
                 'min:8',
-                'confirmed',
+                ...($user ? [] : ['confirmed']),
             ],
         ]);
     }

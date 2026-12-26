@@ -123,33 +123,53 @@ class DriverController extends Controller
         Request $request,
         ?Driver $driver = null
     ): array {
+        $cpf = $request->input('cpf');
+        if (is_string($cpf) && preg_match('/^\d{3}\.\d{3}\.\d{3}-\d{2}$/D', $cpf)) {
+            $request->merge(['cpf' => str_replace(['.', '-'], '', $cpf)]);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'registration_number' => ['nullable', 'string', 'max:50'],
-            'birth_date' => ['nullable', 'date', 'before:today'],
-            'rg' => ['nullable', 'string', 'max:30'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'address_number' => ['nullable', 'string', 'max:30'],
-            'city' => ['nullable', 'string', 'max:100'],
-            'state' => ['nullable', 'string', 'size:2'],
-            'postal_code' => ['nullable', 'string', 'max:12'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'registration_number' => ['required', 'string', 'max:50'],
+            'birth_date' => ['required', 'date', 'before:today'],
+            'rg' => ['nullable', 'string'],
+            'address' => ['required', 'string', 'max:255'],
+            'address_number' => ['required', 'string', 'max:30'],
+            'city' => ['required', 'string', 'max:100'],
+            'state' => ['required', 'string', 'size:2'],
+            'address_complement' => ['required', 'string', 'max:100'],
+            'reference_point' => ['nullable', 'string', 'max:255'],
+            'postal_code' => ['required', 'string', 'digits:8'],
+            'photo' => [Rule::requiredIf(! $driver?->photo_path), 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'cpf' => [
                 'required',
                 'string',
-                'max:14',
+                'digits:11',
                 Rule::unique('drivers')->ignore($driver),
             ],
             'cnh_number' => [
                 'required',
                 'string',
-                'max:20',
+                'digits:11',
                 Rule::unique('drivers')->ignore($driver),
             ],
             'cnh_category' => ['required', 'in:A,B,C,D,E,AB,AC,AD,AE'],
             'cnh_expires_at' => ['required', 'date'],
-            'phone' => ['nullable', 'string', 'max:20'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'max:20'],
+            'email' => ['required', 'email', 'max:255'],
+        ], [
+            'required' => 'O campo :attribute é obrigatório.',
+            'digits' => 'O campo :attribute deve ter exatamente :digits dígitos.',
+            'birth_date.before' => 'A data de nascimento deve ser anterior a hoje.',
+        ], [
+            'name' => 'nome completo', 'registration_number' => 'matrícula',
+            'birth_date' => 'data de nascimento', 'rg' => 'RG', 'cpf' => 'CPF',
+            'address' => 'logradouro', 'address_number' => 'número do endereço',
+            'city' => 'cidade', 'state' => 'estado', 'postal_code' => 'CEP',
+            'address_complement' => 'complemento', 'reference_point' => 'ponto de referência',
+            'photo' => 'foto', 'cnh_number' => 'número da CNH',
+            'cnh_category' => 'categoria da CNH', 'cnh_expires_at' => 'validade da CNH',
+            'phone' => 'telefone', 'email' => 'e-mail',
         ]);
 
         unset($data['photo']);

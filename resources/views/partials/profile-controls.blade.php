@@ -17,17 +17,13 @@
         </summary>
         <div class="absolute right-0 z-30 mt-2 grid w-36 gap-1.5">
             <a href="{{ route('users.index') }}" class="flex items-center gap-2 rounded bg-white px-3 py-2 text-sm shadow-sm hover:bg-gray-100">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>
-                </svg>
+                <img src="{{ asset('images/figma/perfil-icone-usuario.svg') }}" alt="" class="h-5 w-5 shrink-0">
                 Usuários
             </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="flex w-full items-center gap-2 rounded bg-white px-3 py-2 text-left text-sm shadow-sm hover:bg-gray-100">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                        <path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10"/>
-                    </svg>
+                <button type="submit" class="flex h-[35px] w-[87px] items-center gap-2 rounded-[4px] bg-white px-3 text-left text-sm shadow-[0_0_10px_rgba(0,0,0,0.15)] hover:bg-gray-100">
+                    <img src="{{ asset('images/figma/perfil-icone-sair.svg') }}" alt="" class="h-5 w-5 shrink-0">
                     Sair
                 </button>
             </form>

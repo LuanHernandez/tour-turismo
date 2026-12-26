@@ -4,19 +4,20 @@
         ? ['id' => $restoreVehicleId ?: null, 'action' => $restoreVehicleId ? route('vehicles.update', $restoreVehicleId) : route('vehicles.store')]
         : null;
 @endphp
-<dialog id="vehicle-drawer" class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[420px] bg-white p-0 text-[#383838] shadow-xl backdrop:bg-black/15">
+<dialog id="vehicle-drawer" class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[430px] bg-[#FFFFFF] p-0 text-[#383838] shadow-[-6px_0_18px_rgba(0,0,0,0.12)] backdrop:bg-black/15">
     <div class="flex h-full flex-col p-6">
-        <header class="mb-5 flex items-center justify-between">
-            <button type="button" data-close-vehicle aria-label="Fechar" class="w-8 text-xl text-gray-500">×</button>
-            <h2 class="text-lg font-semibold">Veículo</h2>
-            <form id="vehicle-delete" method="POST" hidden onsubmit="return confirm('Deletar este veículo?')">
+        <header class="mb-5 grid grid-cols-[1fr_auto_1fr] items-center">
+            <button type="button" data-close-vehicle aria-label="Fechar" class="col-start-1 row-start-1 justify-self-start p-2 text-gray-400">
+                @include('partials.panel-icon', ['name' => 'close'])
+            </button>
+            <h2 class="col-start-2 row-start-1 text-center text-lg font-semibold">Veículo</h2>
+            <form id="vehicle-delete" method="POST" hidden class="col-start-3 row-start-1 justify-self-end" onsubmit="return confirm('Deletar este veículo?')">
                 @csrf
                 @method('DELETE')
-                <button type="submit" aria-label="Deletar veículo" class="w-8 text-gray-500">
-                    @include('partials.user-action-icon', ['name' => 'delete'])
+                <button type="submit" aria-label="Deletar veículo" class="p-2 text-gray-400">
+                    @include('partials.panel-icon', ['name' => 'delete'])
                 </button>
             </form>
-            <span id="vehicle-delete-placeholder" class="w-8"></span>
         </header>
         <div class="relative min-h-0 flex-1">
         <div id="vehicle-panel-scroll" tabindex="0" class="driver-panel-scroll h-full overflow-y-auto pr-3">
@@ -94,7 +95,6 @@
             method.disabled = !data?.id;
             id.value = data?.id || '';
             deletion.hidden = !data?.delete;
-            document.getElementById('vehicle-delete-placeholder').hidden = Boolean(data?.delete);
             if (data?.delete) deletion.action = data.delete;
             if (!restore) {
                 const seat = form.elements.seat_type;

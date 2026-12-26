@@ -33,3 +33,4 @@ Execute `php artisan test`. A suíte usa SQLite em memória, conforme `phpunit.x
 
 - [Regras de negócio](docs/business-rules.md)
 - [Notas para apresentação](docs/presentation-notes.md)
+- [Roteiro do vídeo](docs/roteiro-video.md)

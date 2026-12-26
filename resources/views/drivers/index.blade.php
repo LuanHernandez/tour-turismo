@@ -55,7 +55,7 @@
             <div class="grid gap-5 md:grid-cols-2">
                 @forelse ($drivers as $driver)
                     @php
-                        $details = $driver->only(['id', 'name', 'email', 'registration_number', 'cpf', 'rg', 'cnh_number', 'cnh_category', 'phone', 'address', 'address_number', 'city', 'state', 'postal_code']);
+                        $details = $driver->only(['id', 'name', 'email', 'registration_number', 'cpf', 'rg', 'cnh_number', 'cnh_category', 'phone', 'address', 'address_number', 'city', 'state', 'postal_code', 'address_complement', 'reference_point']);
                         $details['birth_date'] = $driver->birth_date?->format('Y-m-d');
                         $details['cnh_expires_at'] = $driver->cnh_expires_at?->format('Y-m-d');
                         $details['photo'] = $driver->photo_path ? route('drivers.photo', $driver) : null;
@@ -63,7 +63,7 @@
                         $details['update'] = route('drivers.update', $driver);
                         $details['delete'] = route('drivers.destroy', $driver);
                     @endphp
-                    <article class="relative rounded bg-white shadow-sm">
+                    <article class="relative rounded bg-[#FFFFFF] shadow-[-6px_0_18px_rgba(0,0,0,0.12)]">
                         <button type="button" data-driver-profile data-driver="{{ json_encode($details) }}"
                                 class="flex min-h-[118px] w-full items-center gap-6 px-5 pr-12 text-left lg:px-12">
                             @if ($driver->photo_path)
@@ -81,9 +81,9 @@
                         <details class="absolute top-3 right-3" data-driver-menu>
                             <summary class="cursor-pointer list-none rounded px-2 py-1 font-bold tracking-widest [&::-webkit-details-marker]:hidden"
                                      aria-label="Opções de {{ $driver->name }}">•••</summary>
-                            <div class="absolute right-0 z-20 mt-1 grid w-40 gap-1.5">
+                            <div class="absolute right-0 z-20 mt-1 grid w-[161px] gap-1.5 whitespace-nowrap">
                                 <a href="{{ route('drivers.edit', $driver) }}" data-driver-edit data-driver="{{ json_encode($details) }}"
-                                   class="flex items-center gap-2 rounded bg-white px-3 py-2 text-sm shadow-sm hover:bg-gray-100">
+                                   class="flex h-[35px] w-full items-center gap-2 rounded bg-white px-3 text-sm shadow-sm hover:bg-gray-100">
                                     <img src="{{ asset('images/figma/editar-icone.svg') }}" alt="" class="h-[18px] w-[18px]">
                                     Editar motorista
                                 </a>
@@ -91,7 +91,7 @@
                                       onsubmit="return confirm('Excluir este motorista?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="flex w-full items-center gap-2 rounded bg-white px-3 py-2 text-left text-sm shadow-sm hover:bg-gray-100">
+                                    <button type="submit" class="flex h-[35px] w-full items-center gap-2 rounded bg-white px-3 text-left text-sm shadow-sm hover:bg-gray-100">
                                         @include('partials.user-action-icon', ['name' => 'delete']) Deletar motorista
                                     </button>
                                 </form>
