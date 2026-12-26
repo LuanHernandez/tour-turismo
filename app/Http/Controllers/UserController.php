@@ -136,6 +136,8 @@ $user->forceFill($data)->save();
                 'min:8',
                 ...($user ? [] : ['confirmed']),
             ],
+        ], [
+            'password.confirmed' => 'A confirmação de senha não coincide com a senha informada.',
         ]);
     }
 }

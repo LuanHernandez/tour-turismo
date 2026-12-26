@@ -1,4 +1,12 @@
 @import 'tailwindcss';
+@import '@fontsource/roboto/latin-500.css';
+@import '@fontsource/roboto/latin-400.css';
+
+.auth-text-layout { container-type: inline-size; }
+.auth-text-break { display: none; }
+@container (min-width: 455px) {
+    .auth-text-break { display: revert; }
+}
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

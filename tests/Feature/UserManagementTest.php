@@ -49,6 +49,20 @@ class UserManagementTest extends TestCase
         $this->assertTrue($user->fresh()->must_change_password);
     }
 
+    public function test_new_user_password_mismatch_is_reported_in_portuguese(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->post(route('users.store'), [
+            'name' => 'Novo administrador',
+            'email' => 'novo@example.test',
+            'password' => 'senha-segura',
+            'password_confirmation' => 'senha-diferente',
+        ])->assertSessionHasErrors([
+            'password' => 'A confirmação de senha não coincide com a senha informada.',
+        ]);
+    }
+
     public function test_admin_can_keep_password_when_editing(): void
     {
         $admin = User::factory()->create();
