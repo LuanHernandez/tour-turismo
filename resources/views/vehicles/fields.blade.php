@@ -1,8 +1,8 @@
 @php
     $vehicleFields = [
-        'name' => 'Nome de identificação', 'prefix' => 'Prefixo', 'plate' => 'Placa',
+        'name' => 'Nome de identificação', 'plate' => 'Placa',
         'model' => 'Modelo', 'chassis' => 'Chassi', 'capacity' => 'Capacidade',
-        'vehicle_type' => 'Tipo de veículo', 'year' => 'Ano', 'company' => 'Empresa',
+        'vehicle_type' => 'Tipo de Ônibus', 'seat_type' => 'Bancada', 'year' => 'Ano',
     ];
     $amenityOptions = [
         'Internet' => 'internet', 'WC' => 'wc', 'Tomada' => 'tomada',
@@ -19,11 +19,24 @@
     @foreach ($vehicleFields as $field => $label)
         <div>
             <label for="vehicle-{{ $field }}" class="mb-1 block text-sm text-gray-500">{{ $label }}:</label>
+            @if ($field === 'seat_type')
+                @php $seatTypes = ['Convencional', 'Executivo', 'Semi-Leito', 'Leito', 'Leito-cama']; @endphp
+                @if (! empty($vehicle?->seat_type) && ! in_array($vehicle->seat_type, $seatTypes, true))
+                    @php $seatTypes[] = $vehicle->seat_type; @endphp
+                @endif
+                <select id="vehicle-seat_type" name="seat_type" class="w-full rounded border border-gray-200 bg-white px-3 py-2 text-sm">
+                    <option value="">Selecione</option>
+                    @foreach ($seatTypes as $seatType)
+                        <option value="{{ $seatType }}" @selected(old('seat_type', $vehicle->seat_type ?? '') === $seatType)>{{ $seatType }}</option>
+                    @endforeach
+                </select>
+            @else
             <input id="vehicle-{{ $field }}" name="{{ $field }}"
                    type="{{ in_array($field, ['capacity', 'year'], true) ? 'number' : 'text' }}"
                    value="{{ old($field, $vehicle->{$field} ?? '') }}"
                    @if ($field === 'vehicle_type') list="vehicle-types" @endif
                    class="w-full rounded border border-gray-200 bg-white px-3 py-2 text-sm">
+            @endif
             @error($field)<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
         </div>
     @endforeach
@@ -32,20 +45,6 @@
             <option value="{{ $type }}"></option>
         @endforeach
     </datalist>
-    <div>
-        <label for="vehicle-seat-type" class="mb-1 block text-sm text-gray-500">Bancada:</label>
-        @php $seatTypes = ['Convencional', 'Executivo', 'Semi-Leito', 'Leito', 'Leito-cama']; @endphp
-        <select id="vehicle-seat-type" name="seat_type" class="w-full rounded border border-gray-200 bg-white px-3 py-2 text-sm">
-            <option value="">Selecione</option>
-            @if (! empty($vehicle?->seat_type) && ! in_array($vehicle->seat_type, $seatTypes, true))
-                @php $seatTypes[] = $vehicle->seat_type; @endphp
-            @endif
-            @foreach ($seatTypes as $seatType)
-                <option value="{{ $seatType }}" @selected(old('seat_type', $vehicle->seat_type ?? '') === $seatType)>{{ $seatType }}</option>
-            @endforeach
-        </select>
-        @error('seat_type')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
-    </div>
 </div>
 <fieldset class="mt-6">
     <legend class="sr-only">Comodidades</legend>

@@ -6,6 +6,7 @@ use App\Models\Trip;
 use App\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -41,7 +42,13 @@ class VehicleController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Vehicle::create($this->validateVehicle($request));
+        $data = $this->validateVehicle($request);
+        DB::transaction(function () use ($data) {
+            $counter = DB::table('vehicle_prefix_counters')->where('id', 1)->lockForUpdate()->first();
+            $next = $counter->last_number + 1;
+            DB::table('vehicle_prefix_counters')->where('id', 1)->update(['last_number' => $next]);
+            Vehicle::create($data + ['prefix' => (string) $next]);
+        });
 
         return redirect()
             ->route('vehicles.index')
@@ -84,12 +91,6 @@ class VehicleController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'prefix' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('vehicles')->ignore($vehicle),
-            ],
             'plate' => [
                 'required',
                 'string',
@@ -101,7 +102,6 @@ class VehicleController extends Controller
             'vehicle_type' => ['required', 'string', 'max:255'],
             'seat_type' => ['nullable', 'string', 'max:50'],
             'capacity' => ['required', 'integer', 'min:1'],
-            'company' => ['nullable', 'string', 'max:255'],
             'year' => ['required', 'integer', 'min:1900', 'max:2100'],
             'amenities' => ['nullable', 'array'],
             'amenities.*' => ['string', 'max:100'],

@@ -51,12 +51,12 @@
                     @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
                 </div>
             @endif
-            <div>
+            <div class="md:-mx-6">
                 <table class="block w-full text-left text-sm md:table">
                     <thead class="hidden md:table-header-group">
                         <tr class="border-b border-gray-200">
                             @foreach (['Prefixo', 'Placa', 'Modelo', 'Chassi', 'Tipo de veículo', 'Capacidade', 'Ano'] as $heading)
-                                <th class="px-3 py-4 font-medium">{{ $heading }}</th>
+                                <th class="px-3 py-4 font-medium first:md:pl-8">{{ $heading }}</th>
                             @endforeach
                             <th class="w-12"><span class="sr-only">Opções do veículo</span></th>
                         </tr>
@@ -65,7 +65,7 @@
                         @forelse ($vehicles as $vehicle)
                             <tr class="relative grid grid-cols-2 gap-x-3 rounded border border-gray-200 bg-white p-3 text-gray-500 md:table-row md:border-0 md:border-b md:bg-transparent">
                                 @foreach (['prefix' => 'Prefixo', 'plate' => 'Placa', 'model' => 'Modelo', 'chassis' => 'Chassi', 'vehicle_type' => 'Tipo de veículo', 'capacity' => 'Capacidade', 'year' => 'Ano'] as $field => $label)
-                                    <td class="block min-w-0 break-words py-1 md:table-cell md:px-3 md:py-4">
+                                    <td class="block min-w-0 break-words py-1 md:table-cell md:px-3 md:py-4 first:md:pl-8">
                                         <span class="block text-xs font-medium text-gray-600 md:hidden">{{ $label }}</span>
                                         {{ $vehicle->{$field} ?? '—' }}
                                     </td>

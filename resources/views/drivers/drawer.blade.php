@@ -140,6 +140,16 @@
             }
             show();
         };
+        const formatProfileValue = (key, value) => {
+            const digits = String(value).replace(/\D/g, '');
+            if (key === 'cpf' && digits.length === 11) {
+                return digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+            }
+            if (key === 'phone' && [10, 11].includes(digits.length)) {
+                return digits.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
+            }
+            return value;
+        };
         const view = (data) => {
             selected = data;
             form.hidden = true;
@@ -170,6 +180,7 @@
                 keys.forEach((key) => {
                     const row = document.createElement('p');
                     let value = data[key] || 'Não informado';
+                    if (data[key] && ['cpf', 'phone'].includes(key)) value = formatProfileValue(key, data[key]);
                     if (key === 'city_state') value = [data.city, data.state].filter(Boolean).join(' / ') || 'Não informado';
                     if (data[key] && ['birth_date', 'cnh_expires_at'].includes(key)) value = data[key].split('-').reverse().join('/');
                     row.className = 'mb-1 text-sm text-gray-500';

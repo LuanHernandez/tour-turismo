@@ -6,7 +6,7 @@
     <title>Viagens | COINPEL</title>
     @vite('resources/css/app.css')
 </head>
-<body class="bg-[#f8f8f8] text-[#383838]">
+<body class="trip-typography bg-[#f8f8f8] text-[#383838]">
     <div class="min-h-screen md:flex">
         @include('partials.sidebar')
         <main class="w-full min-w-0 flex-1 p-4 md:w-auto md:p-6">
@@ -47,12 +47,12 @@
                 <p class="mb-4 rounded bg-green-100 p-3 text-green-800">{{ session('success') }}</p>
             @endif
 
-            <div class="md:rounded md:bg-white">
+            <div class="md:-mx-6">
                 <table class="block w-full text-left text-sm md:table">
                     <thead class="hidden border-b border-gray-200 md:table-header-group">
                         <tr>
                             @foreach (['Status', 'Nome', 'Data', 'Horário', 'Rota', 'Veículo', 'Regra', 'Motorista'] as $heading)
-                                <th scope="col" class="whitespace-nowrap px-3 py-4 font-medium">{{ $heading }}</th>
+                                <th scope="col" class="whitespace-nowrap px-3 py-4 font-medium first:md:pl-8">{{ $heading }}</th>
                             @endforeach
                             <th scope="col" class="px-3 py-4"><span class="sr-only">Opções da viagem</span></th>
                         </tr>
@@ -62,8 +62,8 @@
                             @php
                                 $status = $trip->effectiveStatus();
                             @endphp
-                            <tr class="relative grid grid-cols-2 gap-x-3 rounded border border-gray-200 bg-white p-3 md:table-row md:border-0 md:border-b md:p-0">
-                                <td class="block min-w-0 py-1 md:table-cell md:px-3 md:py-4">
+                            <tr class="relative grid grid-cols-2 gap-x-3 rounded border border-gray-200 bg-white p-3 text-[#9E9E9E] md:table-row md:rounded-none md:border-0 md:border-b md:bg-transparent md:p-0">
+                                <td class="block min-w-0 py-1 md:table-cell md:px-3 md:py-4 first:md:pl-8">
                                     <span class="block text-xs font-medium text-gray-500 md:hidden">Status</span>
                                     {{ \App\Models\Trip::STATUS_LABELS[$status] }}
                                 </td>
@@ -99,7 +99,7 @@
                                 </td>
                                 <td class="col-span-2 justify-self-end md:table-cell md:px-3 md:py-4">
                                         <button type="button" popovertarget="trip-actions-{{ $trip->id }}" data-trip-actions
-                                                class="cursor-pointer rounded px-2 py-1 font-bold tracking-widest"
+                                                class="cursor-pointer rounded px-2 py-1 font-bold tracking-widest text-[#383838]"
                                                 aria-label="Opções para {{ $trip->name }}">•••</button>
                                         <div id="trip-actions-{{ $trip->id }}" popover
                                              class="fixed inset-auto m-0 w-40 gap-1.5 overflow-visible bg-transparent p-0 [&:popover-open]:grid">

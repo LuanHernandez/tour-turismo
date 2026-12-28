@@ -16,7 +16,7 @@ Route::middleware('guest')->group(function () {
     Route::view('/', 'login')->name('login');
 
     Route::post('/login', [LoginController::class, 'store'])
-        ->middleware('throttle:6,1')
+        ->middleware('throttle:login')
         ->name('login.store');
 });
 

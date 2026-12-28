@@ -20,7 +20,12 @@
             <span aria-label="{{ $label }}" aria-disabled="true" title="Disponível futuramente"
                   class="flex min-h-10 items-center px-1 md:min-h-12">
         @endif
-            <img src="{{ asset('images/figma/'.$image) }}" alt="" class="block h-auto max-w-full">
+        @php
+            $displayImage = $image === 'viagens.svg' && request()->routeIs('users.*')
+                ? 'viagens-usuarios.svg'
+                : $image;
+        @endphp
+        <img src="{{ asset('images/figma/'.$displayImage) }}" alt="" class="block h-auto max-w-full">
         @if ($route)
             </a>
         @else

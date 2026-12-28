@@ -89,7 +89,7 @@
             }
         });
         const createAction = @js(route('vehicles.store'));
-        const fields = ['name', 'prefix', 'plate', 'model', 'chassis', 'capacity', 'vehicle_type', 'seat_type', 'year', 'company'];
+        const fields = ['name', 'plate', 'model', 'chassis', 'capacity', 'vehicle_type', 'seat_type', 'year'];
         const open = (data = null, restore = false) => {
             form.action = data?.update || data?.action || createAction;
             method.disabled = !data?.id;

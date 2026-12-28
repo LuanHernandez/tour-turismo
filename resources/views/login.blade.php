@@ -19,7 +19,7 @@
                 <form method="POST" action="{{ route('login.store') }}" class="mx-auto w-full max-w-[450px]">
     @csrf
 
-    <h2 class="mb-4 font-['Roboto',sans-serif] text-[20px] leading-[15px] font-medium">Faça login:</h2>
+    <h2 class="mb-4 font-sans text-[20px] leading-[15px] font-medium">Faça login:</h2>
 
     <label for="email" class="sr-only">E-mail</label>
     <input
@@ -30,7 +30,7 @@
         value="{{ old('email') }}"
         autocomplete="email"
         required
-        class="mb-4 h-[45px] w-full rounded border border-gray-300 px-3"
+        class="mb-4 h-[45px] w-full rounded border border-[#BDBDBD] px-3"
     >
 
     @error('email')
@@ -45,7 +45,7 @@
         placeholder="Senha"
         autocomplete="current-password"
         required
-        class="mb-5 h-[45px] w-full rounded border border-gray-300 px-3"
+        class="mb-5 h-[45px] w-full rounded border border-[#BDBDBD] px-3"
     >
 
     <button

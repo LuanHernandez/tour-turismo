@@ -103,12 +103,45 @@ class TripController extends Controller
 
     private function validateTrip(Request $request, ?Trip $trip = null): array
     {
+        $price = $request->input('ticket_price');
+        if (is_string($price) && preg_match('/^\d+(?:\.\d{3})*,\d{1,2}$/', $price)) {
+            $request->merge(['ticket_price' => str_replace(',', '.', str_replace('.', '', $price))]);
+        }
+
         if ($request->hasAny(['departure_date', 'departure_time'])) {
             $date = $request->input('departure_date');
             $time = $request->input('departure_time');
             $request->merge([
                 'departure_at' => is_string($date) && is_string($time) ? $date.'T'.$time : null,
             ]);
+        }
+
+        if ($request->has('arrival_time')) {
+            $parts = $request->validate([
+                'departure_date' => ['required', 'date_format:Y-m-d'],
+                'departure_time' => ['required', 'date_format:H:i'],
+                'arrival_time' => ['nullable', 'date_format:H:i'],
+            ], [
+                'departure_date.required' => 'Informe a data de saída.',
+                'departure_date.date_format' => 'Informe uma data de saída válida com quatro dígitos no ano.',
+                'departure_time.required' => 'Informe o horário de saída.',
+                'departure_time.date_format' => 'Informe um horário de saída válido.',
+                'arrival_time.date_format' => 'Informe um horário de chegada válido.',
+            ]);
+            $arrival = null;
+            if (! empty($parts['arrival_time'])) {
+                if ($trip?->arrival_at && $trip->departure_at->format('Y-m-d') === $parts['departure_date']
+                    && $trip->departure_at->format('H:i') === $parts['departure_time']
+                    && $trip->arrival_at->format('H:i') === $parts['arrival_time']) {
+                    $arrival = $trip->arrival_at;
+                } else {
+                    $arrival = Carbon::createFromFormat('!Y-m-d H:i', $parts['departure_date'].' '.$parts['arrival_time']);
+                    if ($parts['arrival_time'] <= $parts['departure_time']) {
+                        $arrival->addDay();
+                    }
+                }
+            }
+            $request->merge(['arrival_at' => $arrival?->format('Y-m-d\TH:i')]);
         }
 
         $unchangedDeparture = $trip && $request->input('departure_at') === $trip->departure_at->format('Y-m-d\TH:i');
@@ -122,7 +155,9 @@ class TripController extends Controller
             'departure_at' => [
     'required',
     'date_format:Y-m-d\TH:i',
-    ...($unchangedDeparture ? [] : ['after_or_equal:'.now()->startOfMinute()->toDateTimeString()]),
+            ...($unchangedDeparture || $request->input('status') === 'finished'
+                ? []
+                : ['after_or_equal:'.now()->startOfMinute()->toDateTimeString()]),
     'before_or_equal:2099-12-31 23:59',
 ],
 'arrival_at' => [
@@ -135,6 +170,14 @@ class TripController extends Controller
             'passenger_count' => ['required', 'integer', 'min:1'],
             'vehicle_id' => ['required', 'integer', 'exists:vehicles,id'],
             'driver_id' => ['required', 'integer', 'exists:drivers,id'],
+        ], [
+            'departure_at.required' => 'Informe a data e o horário de saída.',
+            'departure_at.date_format' => 'Informe uma data e horário de saída válidos.',
+            'departure_at.after_or_equal' => 'A data e o horário de saída devem ser iguais ou posteriores ao momento atual.',
+            'departure_at.before_or_equal' => 'A saída deve ocorrer até 31/12/2099.',
+            'arrival_at.after' => 'O horário previsto de chegada deve ser posterior ao horário de saída.',
+            'arrival_at.date_format' => 'Informe uma data e horário de chegada válidos.',
+            'arrival_at.before_or_equal' => 'A chegada deve ocorrer até 31/12/2099.',
         ]);
 
         $vehicle = Vehicle::findOrFail($data['vehicle_id']);

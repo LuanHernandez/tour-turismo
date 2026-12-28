@@ -13,7 +13,7 @@
                 <img src="{{ asset('images/coinpel.png') }}" alt="COINPEL"
                      class="mx-auto block h-auto w-full">
                 <form method="POST" action="{{ route('password.update') }}"
-                      class="relative z-10 mx-auto -mt-[26%] w-full max-w-[455px] rounded bg-white p-6 font-['Roboto',sans-serif] shadow-[0_0_18px_rgba(0,0,0,0.14)] md:min-h-[376px] md:p-[30px]">
+                      class="relative z-10 mx-auto -mt-[26%] w-full max-w-[455px] rounded bg-white p-6 font-sans shadow-[0_0_18px_rgba(0,0,0,0.14)] md:min-h-[376px] md:p-[30px]">
                     @csrf
                     <button type="submit" form="first-access-logout" aria-label="Fechar e voltar ao login"
                             class="absolute right-6 top-6 text-[#A3A3A3] after:absolute after:-inset-2 after:content-[''] md:right-[30px] md:top-[30px]">

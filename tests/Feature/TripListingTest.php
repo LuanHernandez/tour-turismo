@@ -68,5 +68,55 @@ class TripListingTest extends TestCase
             'departure_time' => '10:30',
         ])->assertRedirect(route('trips.index'));
         $this->assertNull(Trip::where('name', 'Viagem sem chegada')->firstOrFail()->arrival_at);
+
+        $this->post(route('trips.store'), $base + [
+            'name' => 'Viagem com chegada',
+            'status' => 'in_progress',
+            'departure_date' => now()->addDays(4)->format('Y-m-d'),
+            'departure_time' => '22:30',
+            'arrival_time' => '06:15',
+        ])->assertRedirect(route('trips.index'))->assertSessionHasNoErrors();
+        $this->assertSame('06:15', Trip::where('name', 'Viagem com chegada')->firstOrFail()->arrival_at->format('H:i'));
+        $this->assertSame(now()->addDays(5)->format('Y-m-d'), Trip::where('name', 'Viagem com chegada')->firstOrFail()->arrival_at->format('Y-m-d'));
+
+        $this->post(route('trips.store'), $base + [
+            'name' => 'Chegada inválida', 'status' => 'in_progress',
+            'departure_date' => now()->addDays(4)->format('Y-m-d'), 'departure_time' => '22:30',
+            'arrival_time' => '25:00',
+        ])->assertSessionHasErrors('arrival_time');
+
+        $this->post(route('trips.store'), $base + [
+            'name' => 'Chegada anterior', 'status' => 'in_progress',
+            'departure_at' => now()->addDays(4)->format('Y-m-d').'T22:30',
+            'arrival_at' => now()->addDays(4)->format('Y-m-d').'T14:20',
+        ])->assertSessionHasErrors([
+            'arrival_at' => 'O horário previsto de chegada deve ser posterior ao horário de saída.',
+        ]);
+
+        $this->post(route('trips.store'), $base + [
+            'name' => 'Saída passada', 'status' => 'in_progress',
+            'departure_date' => now()->subDay()->format('Y-m-d'), 'departure_time' => '00:00',
+        ])->assertSessionHasErrors([
+            'departure_at' => 'A data e o horário de saída devem ser iguais ou posteriores ao momento atual.',
+        ]);
+
+        $sameDay = Trip::create($base + [
+            'name' => 'Alterar saída', 'departure_at' => now()->addDays(6)->format('Y-m-d').' 10:00',
+            'arrival_at' => now()->addDays(6)->format('Y-m-d').' 14:20',
+        ]);
+        $this->put(route('trips.update', $sameDay), $base + [
+            'name' => 'Alterar saída', 'status' => 'in_progress',
+            'departure_date' => now()->addDays(6)->format('Y-m-d'), 'departure_time' => '22:00',
+            'arrival_time' => '14:20',
+        ])->assertRedirect(route('trips.index'))->assertSessionHasNoErrors();
+        $this->assertSame(now()->addDays(7)->format('Y-m-d'), $sameDay->fresh()->arrival_at->format('Y-m-d'));
+
+        $this->put(route('trips.update', $sameDay), $base + [
+            'name' => 'Viagem concluída', 'status' => 'finished',
+            'departure_date' => now()->subDays(2)->format('Y-m-d'), 'departure_time' => '10:00',
+            'arrival_time' => '14:00',
+        ])->assertRedirect(route('trips.index'))->assertSessionHasNoErrors();
+        $this->assertSame('finished', $sameDay->fresh()->effectiveStatus());
+        $this->assertSame(now()->subDays(2)->format('Y-m-d'), $sameDay->fresh()->departure_at->format('Y-m-d'));
     }
 }

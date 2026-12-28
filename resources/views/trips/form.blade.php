@@ -15,7 +15,7 @@
         'departure_time' => ['Horário de Saída:', 'time', $trip?->departure_at?->format('H:i')],
         'origin' => ['Origem:', 'text', $trip?->origin],
         'destination' => ['Destino:', 'text', $trip?->destination],
-        'ticket_price' => ['Valor da passagem avulsa:', 'number', $trip?->ticket_price],
+        'ticket_price' => ['Valor da passagem avulsa:', 'text', $trip?->ticket_price !== null ? number_format((float) $trip->ticket_price, 2, ',', '.') : null],
     ];
 @endphp
 <!DOCTYPE html>
@@ -26,7 +26,7 @@
     <title>Viagem | COINPEL</title>
     @vite('resources/css/app.css')
 </head>
-<body class="bg-[#f8f8f8] text-[#383838]">
+<body class="trip-typography bg-[#f8f8f8] text-[#383838]">
     <div class="min-h-screen md:flex">
         @include('partials.sidebar')
         <main class="min-w-0 flex-1 p-4 md:p-6">
@@ -75,15 +75,31 @@
                     </h2>
                     <div class="grid gap-4 md:grid-cols-2 md:gap-x-8">
                         @foreach ($fields as $field => [$label, $type, $value])
+                            @if ($field === 'departure_time')
+                                <div class="grid min-w-0 grid-cols-2 gap-2">
+                                    <div class="min-w-0">
+                                        <label for="departure_time" class="mb-1 block text-sm text-gray-500">Horário de Saída:</label>
+                                        <input id="departure_time" name="departure_time" type="time" data-date-input required
+                                               value="{{ old('departure_time', $value) }}"
+                                               class="w-full min-w-0 rounded border border-gray-300 px-2 py-2 text-sm font-normal">
+                                    </div>
+                                    <div class="min-w-0">
+                                        <label for="arrival_time" class="mb-1 block text-sm text-gray-500">Horário de chegada:</label>
+                                        <input id="arrival_time" name="arrival_time" type="time" data-date-input
+                                               value="{{ old('arrival_time', $trip?->arrival_at?->format('H:i')) }}"
+                                               class="w-full min-w-0 rounded border border-gray-300 px-2 py-2 text-sm font-normal">
+                                    </div>
+                                </div>
+                            @else
                             <div @class(['md:col-span-2' => $field === 'name'])>
                                 <label for="{{ $field }}" class="mb-1 block text-sm text-gray-500">{{ $label }}</label>
                                 @if ($field === 'trip_rule')
                                     @php
-                                        $ruleOptions = array_unique(array_filter(['Turismo', 'Faculdade', old($field, $value)]));
+                                        $ruleOptions = ['Turismo', 'Faculdade'];
                                     @endphp
                                     <div class="relative">
                                         <select id="{{ $field }}" name="{{ $field }}" required
-                                                class="w-full appearance-none rounded border border-gray-300 py-2 pr-10 pl-3 text-sm">
+                                                class="w-full appearance-none rounded border border-gray-300 py-2 pr-10 pl-3 text-sm font-normal">
                                             <option value="">Selecione a regra</option>
                                             @foreach ($ruleOptions as $rule)
                                                 <option value="{{ $rule }}" @selected(old($field, $value) === $rule)>{{ $rule }}</option>
@@ -92,12 +108,21 @@
                                         @include('partials.select-chevron')
                                     </div>
                                 @else
+                                    @if ($field === 'ticket_price')
+                                        <div class="relative">
+                                            <span class="currency-symbol pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm leading-none text-[#383838]" aria-label="Reais">R<span class="currency-dollar">$</span></span>
+                                    @endif
                                     <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" value="{{ old($field, $value) }}"
-                                           @if ($field === 'ticket_price') step="0.01" min="0" @endif
+                                           @if ($field === 'ticket_price') inputmode="decimal" @endif
+                                           @if ($field === 'departure_date') max="2099-12-31" @endif
                                            @if (in_array($type, ['date', 'time'], true)) data-date-input @endif
-                                           required class="w-full rounded border border-gray-300 px-3 py-2 text-sm">
+                                           required class="w-full rounded border border-gray-300 {{ $field === 'ticket_price' ? 'pl-11 pr-3' : 'px-3' }} py-2 text-sm font-normal">
+                                    @if ($field === 'ticket_price')
+                                        </div>
+                                    @endif
                                 @endif
                             </div>
+                            @endif
                         @endforeach
                     </div>
                     <h3 class="mt-6 mb-3 text-base font-medium text-[#383838]">Dados do Veículo:</h3>
@@ -105,7 +130,7 @@
                         <div>
                             <label for="vehicle_id" class="mb-1 block text-sm text-gray-500">Veículo:</label>
                             <div class="relative">
-                            <select id="vehicle_id" name="vehicle_id" required class="w-full appearance-none rounded border border-gray-300 py-2 pr-10 pl-3 text-sm">
+                            <select id="vehicle_id" name="vehicle_id" required class="w-full appearance-none rounded border border-gray-300 py-2 pr-10 pl-3 text-sm font-normal">
                                 <option value="">Selecione um veículo</option>
                                 @foreach ($vehicles as $vehicle)
                                     <option value="{{ $vehicle->id }}" @selected(old('vehicle_id', $trip?->vehicle_id) == $vehicle->id)>
@@ -120,7 +145,7 @@
                             <label for="passenger_count" class="mb-1 block text-sm text-gray-500">Número de passageiros:</label>
                             <input id="passenger_count" name="passenger_count" type="number" min="1" step="1" required
                                    value="{{ old('passenger_count', $trip?->passenger_count) }}"
-                                   class="w-full rounded border border-gray-300 px-3 py-2 text-sm">
+                                   class="w-full rounded border border-gray-300 px-3 py-2 text-sm font-normal">
                         </div>
                     </div>
                     <h3 class="mt-6 mb-3 text-base font-medium text-[#383838]">Motorista:</h3>
@@ -128,7 +153,7 @@
                         <div>
                             <label for="driver_id" class="mb-1 block text-sm text-gray-500">Nome:</label>
                             <div class="relative">
-                            <select id="driver_id" name="driver_id" required class="w-full appearance-none rounded border border-gray-300 py-2 pr-10 pl-3 text-sm">
+                            <select id="driver_id" name="driver_id" required class="w-full appearance-none rounded border border-gray-300 py-2 pr-10 pl-3 text-sm font-normal">
                                 <option value="" data-registration="">Selecione um motorista</option>
                                 @foreach ($drivers as $driver)
                                     <option value="{{ $driver->id }}" data-registration="{{ $driver->registration_number }}"
@@ -142,7 +167,7 @@
                         </div>
                         <div>
                             <label for="driver-registration" class="mb-1 block text-sm text-gray-500">Matrícula:</label>
-                            <input id="driver-registration" readonly class="w-full rounded border border-gray-300 px-3 py-2 text-sm text-gray-500">
+                            <input id="driver-registration" readonly class="w-full rounded border border-gray-300 px-3 py-2 text-sm font-normal text-gray-500">
                         </div>
                     </div>
                     <div class="mt-8 flex flex-wrap gap-3">
@@ -156,6 +181,16 @@
         </main>
     </div>
     <script>
+        const ticketPrice = document.getElementById('ticket_price');
+        const priceFormatter = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        ticketPrice.addEventListener('blur', () => {
+            const raw = ticketPrice.value.trim();
+            if (!raw) return;
+            const normalized = raw.includes(',') ? raw.replace(/\./g, '').replace(',', '.') : raw;
+            if (/^\d+(?:\.\d{1,2})?$/.test(normalized)) {
+                ticketPrice.value = priceFormatter.format(Number(normalized));
+            }
+        });
         const statusMenu = document.getElementById('trip-status-menu');
         const currentStatus = document.getElementById('trip-status-current');
         statusMenu.querySelectorAll('input[name="status"]').forEach((option) => {
